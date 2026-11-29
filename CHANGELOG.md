@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Information → District Specializations: per district, the specializations each of its slots
+  takes and what they give — jobs and housing per district for the empire type and planet kind
+  you pick, building slots and building sets, cost, build time and requirements, the slots'
+  own unlocks. Needs the extraction's zone tables (next extraction release).
 - Ideologies: a "council seat" badge on the tenets that let one leader class sit on any council
   seat, and filters for the tenets: your empire's (ethics, civics, origin), regular or gestalt
   (also hiding the other kind's rows), badges and where the effects apply. Needs extraction

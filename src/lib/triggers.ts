@@ -312,6 +312,10 @@ const LEAF_LABELS: Record<string, string> = {
 	has_cloning_ascension: 'Cloning ascension',
 	has_mutation_ascension: 'Mutation ascension',
 	federation_check_for_subject_trigger: 'not a subject outside its overlord’s federation',
+	is_void_dweller_empire: 'Void Dwellers or Voidborne',
+	has_functional_civic: 'Functional Architecture or Constructobot',
+	is_capital: 'the capital',
+	has_upgraded_capital: 'an upgraded capital building',
 	...Object.fromEntries(
 		Object.entries(ETHIC_LEAVES).map(([leaf, e]) => [leaf, e[0].toUpperCase() + e.slice(1)])
 	),

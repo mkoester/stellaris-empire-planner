@@ -51,6 +51,7 @@
 		{ href: '/federations', label: 'Federations' },
 		{ href: '/jobs', label: 'Jobs' },
 		{ href: '/buildings', label: 'Buildings' },
+		{ href: '/district-specializations', label: 'District Specializations' },
 		{ href: '/tech', label: 'Repeatable Techs' },
 		{ href: '/fallen-empire-tech', label: 'Fallen Empire Techs' }
 	] as const;

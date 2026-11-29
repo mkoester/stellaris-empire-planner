@@ -15,3 +15,4 @@ export * from './gameStart';
 export * from './unlocks';
 export * from './ideologies';
 export * from './ambitions';
+export * from './zones';
