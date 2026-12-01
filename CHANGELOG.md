@@ -6,12 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
 ### Added
 
 - Information → District Specializations: per district, the specializations each of its slots
   takes and what they give — jobs and housing per district for the empire type and planet kind
   you pick, building slots and building sets, cost, build time and requirements, the slots'
-  own unlocks. Needs the extraction's zone tables (next extraction release).
+  own unlocks. Needs extraction 0.1.29 (its zone tables).
+- Technologies: a repeatable tech states its level cap, "max 5" or "∞".
 - Ideologies: a "council seat" badge on the tenets that let one leader class sit on any council
   seat, and filters for the tenets: your empire's (ethics, civics, origin), regular or gestalt
   (also hiding the other kind's rows), badges and where the effects apply. Needs extraction
