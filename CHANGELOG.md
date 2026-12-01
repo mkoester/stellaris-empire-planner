@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.2.1] - 2026-12-01
+
+### Added
+
+- Information → District Specializations: per district, the specializations each of its slots
+  takes and what they give — jobs and housing per district for the empire type and planet kind
+  you pick, building slots and building sets, cost, build time and requirements, the slots'
+  own unlocks. Needs extraction 0.1.29 (its zone tables).
+- Technologies: a repeatable tech states its level cap, "max 5" or "∞".
+- Ideologies: a "council seat" badge on the tenets that let one leader class sit on any council
+  seat, and filters for the tenets: your empire's (ethics, civics, origin), regular or gestalt
+  (also hiding the other kind's rows), badges and where the effects apply. Needs extraction
+  0.1.28.
+
+### Fixed
+
+- Ideologies: Council Agenda Cooldown, Border Friction, Maximum Market Price Increase, Pop
+  Amenities Usage (gestalt) and Empire Size from System reductions show as the bonuses they are
+  (extraction 0.1.28).
+
 ## [0.2.0] - 2026-11-25
 
 ### Added

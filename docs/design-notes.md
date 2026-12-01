@@ -130,6 +130,7 @@ ideology_strength_source — category, label, op, value (NULL = formula), value_
 ideology_concept        — key, name, text (the game's concept tooltips)
 tenet                   — key, name, description, ethics_json ([] = any), priority, source_civic, potential_json, first_tier, unlock_text, lock_text
 tenet_swap / tenet_tier / tenet_tier_modifier / tenet_unlock — gestalt variants; tier texts; per-tier modifiers (scope, potential_json, possible_json); linked edicts/policies/agendas
+tenet_council_bypass    — tenet_key, leader_class, ethic: that leader class of that ethic may take any non-enclave council seat
 ideology_building       — building_key, potential_json
 ```
 
@@ -159,6 +160,7 @@ federations.ts federation types with their level perks, law categories + laws (l
 ideologies.ts  ideology types, strength levels + adoption effects, strength sources, concept texts,
                tenets with tiers/swaps/unlocks, ideological buildings, extra-tenet perks (loadIdeologies)
 ambitions.ts   ambition paths with levels, perks and objectives (loadAmbitions)
+zones.ts       zones (district specialisations), zone slots, the districts offering them (loadZones)
 ```
 
 Key exports: `Trait`, `Archetype`, `TraitCategory`, `SpeciesClass`, `Modifier`, `Ethic`, `EthicImplication`, `PolicyRestriction`, `Precursor` (+ `PrecursorRelic`, `RelicModifier`, `ActiveModifier`, `RelicResource`, `RelicPassiveText`, `PrecursorReward`, `PrecursorBuilding`, `PrecursorSystem`, `PrecursorPlanet`, `PlanetDeposit`, `DepositResource`, `PrecursorMegastructure`).
@@ -371,7 +373,7 @@ Both evaluate the stored trigger trees against an **`EmpireProfile`** ([`src/lib
 - _How it works_: the game's `concept_ideology` text; tenet count from `TENETS_SELECTION_AMOUNT`, the extra slot from every menace perk with `additional_tenet_add` (Codification, linked to `/ambitions#<path>`, its level from `crisis_path_level`), Intensity range, reroll and amendment costs (`TENET_*` defines, `TENET_AMENDMENT_INFLUENCE_COST_<n>`). **Which strength level opens a slot or raises Intensity is not in the files** and the page says so (open in-game check in `AGENTS.md`).
 - Strength levels table: the adoption modifiers common to every ideology (ids equal across all types), per `level`; the scope column shows the game's own tooltip header ("Inside Ideological Reach", "Inside Owned Systems"). Ungated ones (rivalry, disruption, advocates) below with "(if …)".
 - Strength sources: the `concept_ideological_strength_sources` text (per-unit rates) beside every `monthly_increase` entry — most values are script-value formulas, shown as "varies".
-- One section per ethic (`ethicSections`, xenophobe with both variants and their secondary ethic), then _Any ideology_ (`ethics = []`) and the ideological buildings. A tenet card: gestalt names, priority / "every ideology" (`sharedFamilies`: Strategism, Propagandism) / source civic badges, a modifier table with one column per Intensity (`tierRows`: a stat lined up by scope, key and conditions), tier texts shown once until they change (`tierEffects`), unlock text and chips, lock text. Search filters tenets (`tenetSearchText`).
+- One section per ethic (`ethicSections`, xenophobe with both variants and their secondary ethic), then _Any ideology_ (`ethics = []`) and the ideological buildings. A tenet card: gestalt names, priority / "every ideology" (`sharedFamilies`: Strategism, Propagandism) / source civic / council seat (`councilBypass`) badges, a modifier table with one column per Intensity (`tierRows`: a stat lined up by scope, key and conditions), tier texts shown once until they change (`tierEffects`), unlock text and chips, lock text. Search and filters (`tenetVisible`): _My empire_ (the draft's ethics, fanatic folded in, hide the other sections, and its civics/origin for civic-bound tenets; sets the kind from Gestalt Consciousness), Any / Regular / Gestalt (`gestaltFit` on the tenet's and each row's `potential`; `tierRows(t, kind)` drops the other kind's rows), badge chips (all picked must be present) and scope chips (any).
 
 ### `/ambitions` — Ambitions (Information)
 
@@ -382,6 +384,10 @@ Both evaluate the stored trigger trees against an **`EmpireProfile`** ([`src/lib
 `{ jobs }` from `loadJobs()` / `{ buildings }` from `loadBuildings()`, grouped by category. Base produces/upkeep and (buildings) provided jobs; job **swaps** are deliberately _not_ here — swap tooltips live on the **civics/origins cards** ([SwapTables.svelte](src/lib/SwapTables.svelte), data from `loadJobSwapsBySource()` in those pages' servers).
 
 Tooltips across the app use the Skeleton/Zag tooltip via [Tip.svelte](src/lib/Tip.svelte) — no native `title=` attributes left on interactive elements.
+
+### `/district-specializations` — District Specializations (Information)
+
+`{ zoneData }` from `loadZones()`: zones with their `zone_modifier` rows, cost (the `resource_variant` blocks where there are any: minerals, alloys for nomads), build time, the zone slots and each district's slots, plus names for the jobs, modifier labels and techs they use. [`src/lib/zones.ts`](src/lib/zones.ts) does the rest. **Sections** (`zoneSections`): districts are grouped by what their slots take (not the slot keys: the ring world's three "Unspecialized Segment" districts have a slot each), named after the district with the shortest key (`district_city`), the others listed as "Also"; within a section one part per slot or run of slots taking the same zones, each showing only the zones the earlier parts did not (the Mining District's second slot: "also takes" the urban ones). On the page a zone's card shows once, at its first appearance; later it is a link to that card. **Effects** (`zoneEffects`): the rows for the picked planet kind (or any kind), whose condition the profile does not rule out; undecided conditions show as "(if …)", an undecided case as "(+150 with Void Dwellers or Voidborne)"; rows that read the same are summed (an arkship gets the planet row and the "Nomads" row). `zoneLeaf` answers what no planned empire is: fallen, a fallen spiritualist; `foldTrigger` folds those, `exists`, `always` and `is_primitive` out of requirements before they become chips (`zoneRequirements`), so slot 2 of a city reads "an upgraded capital building". Zones whose `potential` fails for the profile hide, or grey out with "show unavailable".
 
 ---
 
