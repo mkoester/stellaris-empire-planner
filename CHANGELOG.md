@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-05
+
 ### Added
 
 - Information → Pacts: the agreements two empires can sign (research agreement, commercial pact,
