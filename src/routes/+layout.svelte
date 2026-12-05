@@ -49,6 +49,7 @@
 		{ href: '/ambitions', label: 'Ambitions' },
 		{ href: '/ideologies', label: 'Ideologies' },
 		{ href: '/federations', label: 'Federations' },
+		{ href: '/pacts', label: 'Pacts' },
 		{ href: '/jobs', label: 'Jobs' },
 		{ href: '/buildings', label: 'Buildings' },
 		{ href: '/district-specializations', label: 'District Specializations' },

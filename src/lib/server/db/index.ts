@@ -16,3 +16,4 @@ export * from './unlocks';
 export * from './ideologies';
 export * from './ambitions';
 export * from './zones';
+export * from './pacts';

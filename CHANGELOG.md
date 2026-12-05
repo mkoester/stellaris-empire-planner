@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-05
+
+### Added
+
+- Information → Pacts: the agreements two empires can sign (research agreement, commercial pact,
+  migration treaty, defensive and non-aggression pacts, guarantee, embassy, wayline pact,
+  federation association), each with what it does, its influence upkeep and when it is free, the
+  civics and origins that rule it out (yours checked against the planned empire), and the AI's
+  base acceptance. The research agreement's card notes that nomads may excavate dig sites and
+  explore Astral Rifts in their partner's space. Needs extraction with `diplomacy_upkeep` and
+  `game_rule`.
+
 ## [0.2.1] - 2026-12-01
 
 ### Added

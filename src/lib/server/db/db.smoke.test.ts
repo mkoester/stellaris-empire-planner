@@ -68,6 +68,17 @@ describe('the game DB fits the loaders', () => {
 		expect(d.extraTenetPerks.every((p) => p.pathKey !== null)).toBe(true);
 	});
 
+	it('loadPacts: every pact action named, the research agreement upkeep and its rules', () => {
+		const p = loaders.loadPacts();
+		expect(Object.values(p.actions).filter((a) => !a.name)).toEqual([]);
+		expect(p.upkeep.research_agreement?.[0]).toMatchObject({ resource: 'influence', amount: 0.25 });
+		expect(p.upkeep.research_agreement?.[0].free).toContain(
+			'the federation law Research Agreements: Enabled'
+		);
+		expect(p.rules.can_excavate_outside_borders).toContain('has_research_agreement');
+		expect(p.defines.researchSpeed).toBe(0.25);
+	});
+
 	it('loadAmbitions: every path is named and has levels', () => {
 		const a = loaders.loadAmbitions();
 		expect(a.filter((p) => !p.name || !p.levels.length).map((p) => p.key)).toEqual([]);
