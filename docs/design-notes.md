@@ -366,12 +366,12 @@ Both evaluate the stored trigger trees against an **`EmpireProfile`** ([`src/lib
 - Laws: one table per category (law, description, centralization needed, cohesion/month, "only for" type links); event-only Imperial Loyalists laws are dropped at extraction.
 - **Linked from elsewhere** via [`FederationLink.svelte`](src/lib/FederationLink.svelte) (link to `/federations#<key>` + `federationTip` hover; stops click propagation so it works inside selectable cards): tradition/perk effect text through `unlocksFor(…, federationTypes)` (`Unlock.kind = 'federation'`, `linkify` finds "Grants access to the **Trade League** Federation type"), civic cards through [`FederationAccess.svelte`](src/lib/FederationAccess.svelte) (`federationsFor` → "Can form / Cannot form federation"), and the ethics page (a "Can form federation" row in the implications table + a line in the selected-ethics summary).
 
-
 ### `/pacts` — Pacts (Information)
 
 **Page data:** `loadPacts()` (`src/lib/server/db/pacts.ts`) + `loadProfileInputs()`. The pacts are the curated list `PACTS` in [`src/lib/pacts.ts`](src/lib/pacts.ts): per pact its label, the diplomatic action that forms it (`diplomatic_action`: name, description, `ai_acceptance_base`, `possible_json`) and its upkeep key (`diplomacy_upkeep`, `kind = 'upkeep'`, per relation; `free_json` turned into text by `freeText` with federation perk, law and ascension perk names). `exclusions()` reads the civics, origins, authorities and ethics that rule a pact out from the top level of `possible` (ours as `RequirementChips` against the empire profile, theirs plain); trust, an embassy and the AI's opinion are not shown. The defines `RESEARCH_AGREEMENT_SPEED_MULT` and `COMMERCIAL_PACTS_INCOME_PERCENTAGE` give the research agreement's and the commercial pact's effect line.
 
 **Notes:** a pact's `notes` say what no table holds. A note with `rule` explains a game rule and is shown only while `game_rule` has that rule and its `uses_json` holds the note's trigger (`shownNotes`): the research agreement's nomad notes (digging dig sites and exploring Astral Rifts in the partner's space, `can_excavate_outside_borders` / `can_explore_rifts_outside_borders` with `has_research_agreement`, 4.6.1) disappear when an update drops or rewrites the rule, rather than staying wrong.
+
 ### `/ideologies` — Ideologies (Information, 4.6)
 
 `loadIdeologies()` (tables `ideology*`, `tenet*`, from the extractor's `ideologies.py`) + `loadGameDefines()` + the ideological buildings' `ReferenceBuilding`s for `BuildingName` popups.
