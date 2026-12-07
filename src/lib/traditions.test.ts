@@ -21,6 +21,7 @@ import {
 	treeLinks,
 	unlocksFor,
 	edictTip,
+	edictCostText,
 	agendaTip,
 	durationText,
 	linkify
@@ -277,7 +278,7 @@ describe('edicts & agendas', () => {
 
 	it('builds tooltip text', () => {
 		expect(edictTip(edict('Map', []))).toBe(
-			'Edict: Map\nCost 10 Unity · upkeep 0.5 Zro/month · lasts until cancelled\n+25% survey_speed_mult\n\nflavour'
+			'Edict: Map\nBase cost 10 Unity · upkeep 0.5 Zro/month · lasts until cancelled\n+25% survey_speed_mult\n\nflavour'
 		);
 		expect(agendaTip(agenda)).toBe(
 			'Council agenda: Agenda X\nLaunch at 7,000 agenda progress\nWhile preparing:\n  +25% speed_mult\nAfter launch (10 years):\n  +50% speed_mult'
@@ -293,5 +294,17 @@ describe('edicts & agendas', () => {
 			{ text: '.', index: null }
 		]);
 		expect(linkify('none', [])).toEqual([{ text: 'none', index: null }]);
+	});
+});
+
+describe('edictCostText', () => {
+	it('gives the base cost, upkeep and duration, and null for an edict without any', () => {
+		expect(edictCostText({ cost: { unity: 20 }, upkeep: { unity: 20 } }, -1)).toBe(
+			'Base cost 20 Unity · upkeep 20 Unity/month · lasts until cancelled'
+		);
+		expect(edictCostText({ cost: { energy: 100 } }, 3600)).toBe(
+			'Base cost 100 Energy · lasts 10 years'
+		);
+		expect(edictCostText(null, null)).toBeNull();
 	});
 });

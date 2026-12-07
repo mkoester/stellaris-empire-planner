@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The popup of an edict that a civic, origin or authority opens shows its base cost, upkeep and
+  duration (before the empire's modifiers); tradition and perk edicts now say "Base cost" too.
+
+### Fixed
+
+- Ethics: picking Materialist and then Xenophile no longer breaks the page with a 500. Xenophile
+  forbids two policy options both named "Extermination", and the list was keyed by name.
+
 ## [0.2.2] - 2026-12-05
 
 ### Added

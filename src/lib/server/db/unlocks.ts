@@ -19,7 +19,8 @@ export function loadPickUnlocks(): Unlock[] {
 		...(
 			d
 				.prepare(
-					`SELECT key, name, description, potential_json, allow_json FROM council_agenda
+					`SELECT key, name, description, potential_json, allow_json,
+					        NULL AS cost_json, NULL AS length FROM council_agenda
 					 ORDER BY sort_order`
 				)
 				.all() as Row[]
@@ -27,7 +28,7 @@ export function loadPickUnlocks(): Unlock[] {
 		...(
 			d
 				.prepare(
-					`SELECT key, name, description, potential_json, allow_json FROM edict
+					`SELECT key, name, description, potential_json, allow_json, cost_json, length FROM edict
 					 ORDER BY sort_order`
 				)
 				.all() as Row[]
@@ -55,6 +56,8 @@ export function loadPickUnlocks(): Unlock[] {
 				allow,
 				modifiers: mods.get(r.key) ?? [],
 				finish: mods.get(`${r.key}#finish`) ?? [],
+				cost: r.cost_json ? JSON.parse(r.cost_json) : null,
+				length: r.length,
 				picks,
 				needNames: Object.fromEntries(
 					leafValues(potential, allow).flatMap((k) => (needNames[k] ? [[k, needNames[k]]] : []))
@@ -70,6 +73,8 @@ type Row = {
 	description: string | null;
 	potential_json: string | null;
 	allow_json: string | null;
+	cost_json: string | null;
+	length: number | null;
 };
 
 /** Tradition and ascension perk names by key, for requirement texts. */

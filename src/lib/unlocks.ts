@@ -18,6 +18,8 @@ export interface Unlock {
 	allow: Trigger | null;
 	modifiers: ConditionalModifier[]; // an edict's while active, an agenda's while launching
 	finish: ConditionalModifier[]; // an agenda's once launched
+	cost: Record<string, Record<string, number>> | null; // an edict's {cost: {unity: 10}, upkeep: {…}}
+	length: number | null; // an edict's days; -1 = until cancelled
 	picks: Pick[];
 	needNames: Record<string, string>; // traditions and ascension perks its trigger names
 }
