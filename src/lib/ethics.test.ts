@@ -17,8 +17,8 @@ describe('combineImplications', () => {
 			implications: [{ tag: 'slavery', label: 'Can enslave' }]
 		} as Partial<Ethic>);
 		expect(combineImplications([a, b])).toEqual([
-			{ label: 'Can enslave', sources: ['A', 'ethic_b'] }, // no label: the key
-			{ label: 'Can purge', sources: ['A'] }
+			{ id: 'slavery', label: 'Can enslave', sources: ['A', 'ethic_b'] }, // no label: the key
+			{ id: 'purge', label: 'Can purge', sources: ['A'] }
 		]);
 	});
 });
@@ -37,8 +37,23 @@ describe('combinePolicyRestrictions', () => {
 			policyRestrictions: [pr('war', 'none', 'No wars')]
 		} as Partial<Ethic>);
 		expect(combinePolicyRestrictions([a, b])).toEqual([
-			{ label: 'No wars', sources: ['A', 'B'] },
-			{ label: 'none', sources: ['A'] } // same option key under another policy: its own line
+			{ id: 'war:none', label: 'No wars', sources: ['A', 'B'] },
+			{ id: 'trade:none', label: 'none', sources: ['A'] } // same option key under another policy: its own line
+		]);
+	});
+
+	it('keeps two options that share a label apart (Xenophile: two "Extermination")', () => {
+		const pr = (policyKey: string) => ({
+			policyKey,
+			optionKey: 'purge',
+			optionLabel: 'Extermination'
+		});
+		const x = ethic('ethic_x', 'X', {
+			policyRestrictions: [pr('pre_sapients'), pr('disconnected_drones')]
+		} as Partial<Ethic>);
+		expect(combinePolicyRestrictions([x]).map((r) => r.id)).toEqual([
+			'pre_sapients:purge',
+			'disconnected_drones:purge'
 		]);
 	});
 });

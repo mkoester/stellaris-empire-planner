@@ -14,8 +14,10 @@ export const ETHIC_AXES: [string, string][] = [
 ];
 export const ETHIC_BUDGET = 3;
 
-// One implication/restriction line and which selected ethics contribute it.
+// One implication/restriction line and which selected ethics contribute it. `id` is unique,
+// the label is not: Xenophile forbids two different "Extermination" options.
 export interface SourcedItem {
+	id: string;
 	label: string;
 	sources: string[];
 }
@@ -26,7 +28,7 @@ export function combineImplications(ethics: Ethic[]): SourcedItem[] {
 	for (const ethic of ethics) {
 		for (const imp of ethic.implications) {
 			if (seen.has(imp.tag)) seen.get(imp.tag)!.sources.push(ethicSource(ethic));
-			else seen.set(imp.tag, { label: imp.label, sources: [ethicSource(ethic)] });
+			else seen.set(imp.tag, { id: imp.tag, label: imp.label, sources: [ethicSource(ethic)] });
 		}
 	}
 	return [...seen.values()];
@@ -40,7 +42,7 @@ export function combinePolicyRestrictions(ethics: Ethic[]): SourcedItem[] {
 			const id = `${pr.policyKey}:${pr.optionKey}`;
 			const label = pr.optionLabel ?? pr.optionKey;
 			if (seen.has(id)) seen.get(id)!.sources.push(ethicSource(ethic));
-			else seen.set(id, { label, sources: [ethicSource(ethic)] });
+			else seen.set(id, { id, label, sources: [ethicSource(ethic)] });
 		}
 	}
 	return [...seen.values()];

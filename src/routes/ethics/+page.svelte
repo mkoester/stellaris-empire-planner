@@ -350,13 +350,13 @@
 				<div>
 					<h3 class="mb-2 text-sm font-medium opacity-60">Gameplay Implications</h3>
 					<ul class="max-w-lg space-y-1">
-						{#each combinedImplications as { label, sources } (label)}
+						{#each combinedImplications as { id, label, sources } (id)}
 							<li class="text-sm">
 								<span class="opacity-70">{label}</span>
 								<span class="text-xs opacity-40"> ({sources.join(', ')})</span>
 							</li>
 						{/each}
-						{#each selectedPolicyRestrictions as { label, sources } (label)}
+						{#each selectedPolicyRestrictions as { id, label, sources } (id)}
 							<li class="text-sm">
 								<span class="opacity-70">{label}</span>
 								<span class="text-xs opacity-40"> ({sources.join(', ')})</span>
