@@ -13,7 +13,8 @@
 		combinePolicyRestrictions,
 		ETHIC_AXES,
 		ETHIC_BUDGET,
-		MONUMENT_BONUSES
+		MONUMENT_BONUSES,
+		policyOptionLabels
 	} from '#lib/ethics.ts';
 	import Tip from '#lib/Tip.svelte';
 	import PickCard from '#lib/PickCard.svelte';
@@ -123,18 +124,21 @@
 
 	// All unique policy restrictions across non-gestalt ethics, for the reference table
 	const allPolicyRestrictions = $derived.by(() => {
-		const seen = new Map<string, { policyKey: string; optionKey: string; label: string }>();
-		for (const e of nonGestaltEthics) {
-			for (const pr of e.policyRestrictions) {
-				const id = `${pr.policyKey}:${pr.optionKey}`;
-				if (!seen.has(id)) {
-					seen.set(id, {
-						policyKey: pr.policyKey,
-						optionKey: pr.optionKey,
-						label: pr.optionLabel ?? pr.optionKey
-					});
-				}
-			}
+		const all = nonGestaltEthics.flatMap((e) => e.policyRestrictions);
+		const labels = policyOptionLabels(all);
+		const seen = new Map<
+			string,
+			{ policyKey: string; optionKey: string; label: string; policy: string }
+		>();
+		for (const pr of all) {
+			const id = `${pr.policyKey}:${pr.optionKey}`;
+			if (!seen.has(id))
+				seen.set(id, {
+					policyKey: pr.policyKey,
+					optionKey: pr.optionKey,
+					label: labels.get(id)!,
+					policy: pr.policyLabel ?? pr.policyKey
+				});
 		}
 		return [...seen.values()];
 	});
@@ -546,7 +550,7 @@
 							{#each allPolicyRestrictions as pr (pr.policyKey + pr.optionKey)}
 								<tr class="border-surface-400-500/20 border-b hover:bg-surface-500/10">
 									<td class="py-1.5 pr-4 leading-tight opacity-70">
-										<Tip text="{pr.policyKey} policy">{pr.label}</Tip>
+										<Tip text="{pr.policy} policy">{pr.label}</Tip>
 									</td>
 									{#each tableEthicPairs as { regular, fanatic } (regular.key)}
 										{@const hasReg = regular.policyRestrictions.some(

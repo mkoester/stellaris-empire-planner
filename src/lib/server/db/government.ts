@@ -11,6 +11,7 @@ export interface PolicyRestriction {
 	policyKey: string;
 	optionKey: string;
 	optionLabel: string | null;
+	policyLabel: string | null; // the policy's name, for options that share a label
 }
 
 export interface Ethic {
@@ -88,15 +89,16 @@ export function loadEthics(): Ethic[] {
 
 	const prRows = db()
 		.prepare(
-			`SELECT ethic_key, policy_key, option_key, option_label
-			 FROM ethic_policy_restriction
-			 ORDER BY ethic_key, policy_key, option_key`
+			`SELECT r.ethic_key, r.policy_key, r.option_key, r.option_label, p.name AS policy_label
+			 FROM ethic_policy_restriction r LEFT JOIN policy p ON p.key = r.policy_key
+			 ORDER BY r.ethic_key, r.policy_key, r.option_key`
 		)
 		.all() as Array<{
 		ethic_key: string;
 		policy_key: string;
 		option_key: string;
 		option_label: string | null;
+		policy_label: string | null;
 	}>;
 
 	const prByEthic = new Map<string, PolicyRestriction[]>();
@@ -105,7 +107,8 @@ export function loadEthics(): Ethic[] {
 		prByEthic.get(r.ethic_key)!.push({
 			policyKey: r.policy_key,
 			optionKey: r.option_key,
-			optionLabel: r.option_label
+			optionLabel: r.option_label,
+			policyLabel: r.policy_label
 		});
 	}
 

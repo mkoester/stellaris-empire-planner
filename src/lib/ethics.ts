@@ -1,7 +1,7 @@
 // Shared ethics helpers: the axes and point budget, the "Gameplay Implications" /
 // policy-restriction aggregation and the monument-planet ethic bonus table. Used by both the Ethics page and the Empire
 // summary so the two stay in lockstep.
-import type { Ethic } from '#lib/server/db/index.ts';
+import type { Ethic, PolicyRestriction } from '#lib/server/db/index.ts';
 
 const ethicSource = (e: Ethic) => e.label ?? e.key;
 
@@ -34,15 +34,31 @@ export function combineImplications(ethics: Ethic[]): SourcedItem[] {
 	return [...seen.values()];
 }
 
+// An option label that more than one of these restrictions shares gets its policy's name:
+// Xenophile forbids "Extermination" under both Pre-Sapients and Disconnected Drones.
+export function policyOptionLabels(restrictions: PolicyRestriction[]): Map<string, string> {
+	const id = (pr: PolicyRestriction) => `${pr.policyKey}:${pr.optionKey}`;
+	const label = (pr: PolicyRestriction) => pr.optionLabel ?? pr.optionKey;
+	const unique = new Map(restrictions.map((pr) => [id(pr), pr]));
+	const count = new Map<string, number>();
+	for (const pr of unique.values()) count.set(label(pr), (count.get(label(pr)) ?? 0) + 1);
+	return new Map(
+		[...unique].map(([k, pr]) => [
+			k,
+			count.get(label(pr))! > 1 ? `${label(pr)} (${pr.policyLabel ?? pr.policyKey})` : label(pr)
+		])
+	);
+}
+
 // Deduplicated policy restrictions across the given ethics, tracking their sources.
 export function combinePolicyRestrictions(ethics: Ethic[]): SourcedItem[] {
+	const labels = policyOptionLabels(ethics.flatMap((e) => e.policyRestrictions));
 	const seen = new Map<string, SourcedItem>();
 	for (const ethic of ethics) {
 		for (const pr of ethic.policyRestrictions) {
 			const id = `${pr.policyKey}:${pr.optionKey}`;
-			const label = pr.optionLabel ?? pr.optionKey;
 			if (seen.has(id)) seen.get(id)!.sources.push(ethicSource(ethic));
-			else seen.set(id, { id, label, sources: [ethicSource(ethic)] });
+			else seen.set(id, { id, label: labels.get(id)!, sources: [ethicSource(ethic)] });
 		}
 	}
 	return [...seen.values()];

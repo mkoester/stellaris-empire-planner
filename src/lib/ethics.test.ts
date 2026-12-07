@@ -42,18 +42,24 @@ describe('combinePolicyRestrictions', () => {
 		]);
 	});
 
-	it('keeps two options that share a label apart (Xenophile: two "Extermination")', () => {
-		const pr = (policyKey: string) => ({
+	it('names the policy of options that share a label (Xenophile: two "Extermination")', () => {
+		const pr = (policyKey: string, policyLabel: string | null) => ({
 			policyKey,
 			optionKey: 'purge',
-			optionLabel: 'Extermination'
+			optionLabel: 'Extermination',
+			policyLabel
 		});
 		const x = ethic('ethic_x', 'X', {
-			policyRestrictions: [pr('pre_sapients'), pr('disconnected_drones')]
+			policyRestrictions: [
+				pr('pre_sapients', 'Pre-Sapients'),
+				pr('disconnected_drones', null),
+				{ policyKey: 'war', optionKey: 'none', optionLabel: 'No wars', policyLabel: 'War' }
+			]
 		} as Partial<Ethic>);
-		expect(combinePolicyRestrictions([x]).map((r) => r.id)).toEqual([
-			'pre_sapients:purge',
-			'disconnected_drones:purge'
+		expect(combinePolicyRestrictions([x]).map((r) => [r.id, r.label])).toEqual([
+			['pre_sapients:purge', 'Extermination (Pre-Sapients)'],
+			['disconnected_drones:purge', 'Extermination (disconnected_drones)'], // no name: the key
+			['war:none', 'No wars'] // unique: as it is
 		]);
 	});
 });

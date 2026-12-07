@@ -14,7 +14,9 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Ethics: picking Materialist and then Xenophile no longer breaks the page with a 500. Xenophile
-  forbids two policy options both named "Extermination", and the list was keyed by name.
+  forbids two policy options both named "Extermination", and the list was keyed by name. An
+  option name that several policies share now carries its policy's: "Extermination
+  (Pre-Sapients)", "Extermination (Disconnected Drones)".
 
 ## [0.2.2] - 2026-12-05
 
