@@ -23,6 +23,9 @@ All notable changes to this project are documented here. The format follows
   building its numbers, a technology its card, and an auto-modding trait (Adaptive Frames) what
   it turns into for which jobs, with the effects. The cards load on first hover (`/api/ref`).
   Needs extraction's `description_ref`, `job_auto_trait` and `trait.name` (unreleased).
+- Traits carry their names from the game everywhere (Species, Portraits, Empire, effect lines):
+  "Adaptive Frames" and "Power Drills", not "Auto Mod Robotic" and "Robot Power Drills" made from
+  the key. A trait without a name in the game still falls back to its key.
 
 ### Changed
 

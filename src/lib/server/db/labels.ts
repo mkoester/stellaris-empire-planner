@@ -17,7 +17,8 @@ export function loadEntityNames(): Record<string, string> {
 		['SELECT key, name FROM origin WHERE name IS NOT NULL', 'origin'],
 		['SELECT key, name FROM authority WHERE name IS NOT NULL', 'authority'],
 		['SELECT key, name FROM planet_class WHERE name IS NOT NULL', 'planet'],
-		['SELECT key, name FROM initializer WHERE name IS NOT NULL', 'initializer']
+		['SELECT key, name FROM initializer WHERE name IS NOT NULL', 'initializer'],
+		['SELECT key, name FROM trait WHERE name IS NOT NULL', 'trait']
 	];
 	for (const [sql] of sources) {
 		for (const r of d.prepare(sql).all() as Array<{ key: string; name: string }>) {
@@ -30,7 +31,7 @@ export function loadEntityNames(): Record<string, string> {
 // Per-key modifier index for the chosen-empire "Effects" summary: every ethic,
 // civic, origin and trait that carries numeric modifiers, keyed by its raw key.
 // `kind` says where the modifier comes from ("ethic"/"civic"/…); names are
-// resolved separately (loadEntityNames + key formatting for traits).
+// resolved separately (loadEntityNames).
 export interface ModifierSource {
 	kind: 'ethic' | 'authority' | 'civic' | 'origin' | 'trait';
 	modifiers: Modifier[];
