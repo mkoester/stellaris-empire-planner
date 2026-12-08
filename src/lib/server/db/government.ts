@@ -179,13 +179,23 @@ export function loadEthicGameplayRefs(): GameplayRefs {
 export function loadDescriptionRefs(): Record<string, TextRef[]> {
 	const rows = db()
 		.prepare(
-			`SELECT source, source_key, label, tooltip FROM description_ref
-			 WHERE tooltip IS NOT NULL ORDER BY source, source_key, sort_order`
+			`SELECT source, source_key, label, object, tooltip FROM description_ref
+			 WHERE tooltip IS NOT NULL OR object IS NOT NULL ORDER BY source, source_key, sort_order`
 		)
-		.all() as Array<{ source: string; source_key: string; label: string; tooltip: string }>;
+		.all() as Array<{
+		source: string;
+		source_key: string;
+		label: string;
+		object: string | null;
+		tooltip: string | null;
+	}>;
 	const out: Record<string, TextRef[]> = {};
 	for (const r of rows)
-		(out[`${r.source}:${r.source_key}`] ??= []).push({ label: r.label, tooltip: r.tooltip });
+		(out[`${r.source}:${r.source_key}`] ??= []).push({
+			label: r.label,
+			tooltip: r.tooltip,
+			object: r.object
+		});
 	return out;
 }
 

@@ -19,6 +19,14 @@ describe('splitRefs', () => {
 		]);
 	});
 
+	it('keeps the object behind a name, with or without a tooltip', () => {
+		expect(
+			splitRefs('Industrial Jobs pay', [
+				{ label: 'Industrial Jobs', tooltip: null, object: 'jobs:foundry,artisan' }
+			])
+		).toEqual([{ text: 'Industrial Jobs', object: 'jobs:foundry,artisan' }, { text: ' pay' }]);
+	});
+
 	it('leaves a name without tooltip, and a text without refs, plain', () => {
 		expect(splitRefs('Mechanical Trait: Adaptive Frames', refs)).toEqual([
 			{ text: 'Mechanical Trait: Adaptive Frames' }

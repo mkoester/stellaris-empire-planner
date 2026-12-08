@@ -19,7 +19,10 @@ All notable changes to this project are documented here. The format follows
   civics also their description.
 - Empire, Civics, Origins: the names in a civic's or origin's effect text (buildings, holdings,
   jobs, traits, technologies, …) are underlined and show the game's tooltip for them on hover.
-  Needs extraction's `description_ref` (unreleased).
+  A job shows its base output per 100 workforce, a group of jobs ("Industrial Jobs") its jobs, a
+  building its numbers, a technology its card, and an auto-modding trait (Adaptive Frames) what
+  it turns into for which jobs, with the effects. The cards load on first hover (`/api/ref`).
+  Needs extraction's `description_ref`, `job_auto_trait` and `trait.name` (unreleased).
 
 ### Changed
 

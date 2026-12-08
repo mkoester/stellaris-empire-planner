@@ -157,7 +157,7 @@ export function loadTraitsForKeys(keys: string[]): Trait[] {
 	const rows = db()
 		.prepare(
 			`SELECT
-				t.key, t.cost, t.category, t.initial, t.hidden, t.required_dlc, t.description, t.effect,
+				t.key, t.name, t.cost, t.category, t.initial, t.hidden, t.required_dlc, t.description, t.effect,
 				GROUP_CONCAT(DISTINCT ta.archetype) AS archetypes,
 				GROUP_CONCAT(DISTINCT to2.opposite_key) AS opposites,
 				GROUP_CONCAT(DISTINCT tt.tag) AS tags,
@@ -172,6 +172,7 @@ export function loadTraitsForKeys(keys: string[]): Trait[] {
 		)
 		.all(...keys) as Array<{
 		key: string;
+		name: string | null;
 		cost: number | null;
 		category: string;
 		initial: number;
@@ -192,6 +193,7 @@ export function loadTraitsForKeys(keys: string[]): Trait[] {
 		initial: r.initial,
 		hidden: r.hidden,
 		required_dlc: r.required_dlc,
+		name: r.name,
 		description: r.description,
 		effect: r.effect,
 		archetypes: r.archetypes ? r.archetypes.split(',') : [],
@@ -303,6 +305,7 @@ export function loadArchetypes(): Record<string, Archetype> {
 
 export interface Trait {
 	key: string;
+	name: string | null; // the game's name ("Adaptive Frames"); the pages still format the key
 	cost: number | null;
 	category: string;
 	initial: number;
@@ -370,6 +373,7 @@ export function loadTraits(): Trait[] {
 			`
 		SELECT
 			t.key,
+			t.name,
 			t.cost,
 			t.category,
 			t.initial,
@@ -400,6 +404,7 @@ export function loadTraits(): Trait[] {
 		)
 		.all() as Array<{
 		key: string;
+		name: string | null;
 		cost: number | null;
 		category: string;
 		initial: number;
@@ -420,6 +425,7 @@ export function loadTraits(): Trait[] {
 		initial: r.initial,
 		hidden: r.hidden,
 		required_dlc: r.required_dlc,
+		name: r.name,
 		description: r.description,
 		effect: r.effect,
 		archetypes: r.archetypes ? r.archetypes.split(',') : [],

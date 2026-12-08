@@ -74,6 +74,27 @@ describe('the game DB fits the loaders', () => {
 		expect(missing).toEqual([]);
 	});
 
+	it('every object an effect text names has a card, and Adaptive Frames its auto-mod table', () => {
+		const objects = [
+			...new Set(
+				Object.values(loaders.loadDescriptionRefs())
+					.flat()
+					.flatMap((r) => (r.object ? [r.object] : []))
+			)
+		];
+		expect(objects.length).toBeGreaterThan(100);
+		const missing = objects.filter((o) =>
+			o.startsWith('technology:')
+				? !loaders.loadTechCard(o.slice('technology:'.length))
+				: !loaders.loadRefCard(o)
+		);
+		expect(missing).toEqual([]);
+		const frames = loaders.loadRefCard('trait:trait_auto_mod_robotic');
+		expect(frames?.kind === 'trait' && frames.name).toBe('Adaptive Frames');
+		expect(frames?.kind === 'trait' && frames.autoMod.map((r) => r.name)).toContain('Power Drills');
+		expect(loaders.loadRefCard('job:no_such_job')).toBeNull();
+	});
+
 	it('loadIdeologies: 8 ethics, three-tier tenets, the extra tenet slot found', () => {
 		const d = loaders.loadIdeologies();
 		expect(new Set(d.ideologies.map((i) => i.ethic)).size).toBe(8);

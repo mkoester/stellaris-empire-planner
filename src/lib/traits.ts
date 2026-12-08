@@ -51,3 +51,19 @@ export function traitRequirementLines(
 		names
 	);
 }
+
+// Per job, the first trait of `category` in its auto_trait_prio, grouped by that trait — what a
+// pop with an auto-modding trait of that category turns into (common/traits/000_documentation_
+// autmodding_species_traits.txt: one swap per category, the job's list decides).
+export function autoModRows(
+	prio: { job: string; trait: string; category: string | null }[],
+	category: string
+): { trait: string; jobs: string[] }[] {
+	const chosen = new Map<string, string>(); // job → trait
+	for (const r of prio)
+		if (r.category === category && !chosen.has(r.job)) chosen.set(r.job, r.trait);
+	const byTrait = new Map<string, string[]>();
+	for (const [job, trait] of chosen)
+		(byTrait.get(trait) ?? byTrait.set(trait, []).get(trait)!).push(job);
+	return [...byTrait].map(([trait, jobs]) => ({ trait, jobs }));
+}
