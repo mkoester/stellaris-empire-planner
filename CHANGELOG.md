@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-08
+
 ### Added
 
 - The popup of an edict that a civic, origin or authority opens shows its base cost, upkeep and
@@ -22,7 +24,7 @@ All notable changes to this project are documented here. The format follows
   A job shows its base output per 100 workforce, a group of jobs ("Industrial Jobs") its jobs, a
   building its numbers, a technology its card, and an auto-modding trait (Adaptive Frames) what
   it turns into for which jobs, with the effects. The cards load on first hover (`/api/ref`).
-  Needs extraction's `description_ref`, `job_auto_trait` and `trait.name` (unreleased).
+  Needs extraction's `description_ref`, `job_auto_trait` and `trait.name` (0.1.32).
 - Traits carry their names from the game everywhere (Species, Portraits, Empire, effect lines):
   "Adaptive Frames" and "Power Drills", not "Auto Mod Robotic" and "Robot Power Drills" made from
   the key. A trait without a name in the game still falls back to its key.
@@ -41,17 +43,17 @@ All notable changes to this project are documented here. The format follows
   (which now pins like the other popups).
 - Council seats' effects and descriptions, and edicts', agendas' and buildings' descriptions
   underline the names in them like civic and origin texts (an automation building's Farmers, a
-  seat's jobs). Needs the extraction's `description_ref` for those sources (unreleased).
+  seat's jobs). Needs the extraction's `description_ref` for those sources (0.1.32).
 - Planets: each colonizable world has an "info" popup: what a colony there gets (Gaia's +10%
   job output, an Ecumenopolis' +20%), and how to get one: the origins that start on it,
   terraforming (from which worlds, needing which ascension perk or tech, base cost and time), and
   the decisions and megastructures that make one (Arcology Project, Habitat Central Complex).
   Needs the extraction's `planet_class_modifier`, `terraform_link` and `planet_class_source`
-  (unreleased).
+  (0.1.32).
 - Planets: with the Arkship as homeworld, pick its type — Civilian, Scientific or Military
   Arkship, each with the technology it starts with. The empire file saves it as the game's
   `ship_size`, the Empire page shows it, and a predefined nomad empire brings its own. Needs the
-  extraction's `prescripted_empire.ship_size` (unreleased).
+  extraction's `prescripted_empire.ship_size` (0.1.32).
 
 ### Changed
 
