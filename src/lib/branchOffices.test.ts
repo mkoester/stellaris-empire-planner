@@ -32,6 +32,7 @@ const building = (key: string, effects: OwnedBuildingEffect[]): OwnedBuilding =>
 	jobs: [],
 	modifiers: [],
 	unlockedBy: [],
+	descriptionRefs: [],
 	ownerType: 'corporate',
 	effects,
 	ownerTrigger: null,

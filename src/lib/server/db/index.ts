@@ -18,3 +18,4 @@ export * from './ambitions';
 export * from './zones';
 export * from './pacts';
 export * from './refs';
+export * from './descriptionRefs';

@@ -91,5 +91,5 @@
 {/if}
 
 {#if b.description}
-	<RuleText text={b.description} class="mt-auto text-xs opacity-55" />
+	<RuleText text={b.description} refs={b.descriptionRefs} class="mt-auto text-xs opacity-55" />
 {/if}

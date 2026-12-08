@@ -39,6 +39,9 @@ All notable changes to this project are documented here. The format follows
 - More popups open their own: a tech card's needed and following techs and its unlocked
   buildings, a building's jobs, a branch office's buildings, and the jobs in a "Replaces" table
   (which now pins like the other popups).
+- Council seats' effects and descriptions, and edicts', agendas' and buildings' descriptions
+  underline the names in them like civic and origin texts (an automation building's Farmers, a
+  seat's jobs). Needs the extraction's `description_ref` for those sources (unreleased).
 
 ### Changed
 

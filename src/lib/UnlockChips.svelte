@@ -68,7 +68,11 @@
 				<p class="opacity-55">Its effect is scripted; the game describes it in its tooltip.</p>
 			{/if}
 			{#if needs(u)}<p class="opacity-70"><span class="opacity-60">Needs:</span> {needs(u)}</p>{/if}
-			{#if u.description}<RuleText text={u.description} class="opacity-55" />{/if}
+			{#if u.description}<RuleText
+					text={u.description}
+					refs={u.descriptionRefs}
+					class="opacity-55"
+				/>{/if}
 		{/snippet}
 	</InfoPopup>
 {/each}

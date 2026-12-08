@@ -1,6 +1,7 @@
 // Council agendas and edicts a civic, origin or authority opens (#lib/unlocks.ts). Only those:
 // the rest come from traditions and ascension perks, shown on their own pages.
 import { db } from './client';
+import { refsFor } from './descriptionRefs';
 import { loadModifiers } from './traditions';
 import type { Trigger } from './traditions';
 import { picksIn, type Unlock } from '#lib/unlocks.ts';
@@ -15,6 +16,7 @@ export function loadPickUnlocks(): Unlock[] {
 	const mods = loadModifiers();
 	// what else they need names traditions and ascension perks, too
 	const needNames = loadTraditionPerkNames();
+	const refs = { agenda: refsFor('agenda'), edict: refsFor('edict') };
 	const rows = [
 		...(
 			d
@@ -61,7 +63,8 @@ export function loadPickUnlocks(): Unlock[] {
 				picks,
 				needNames: Object.fromEntries(
 					leafValues(potential, allow).flatMap((k) => (needNames[k] ? [[k, needNames[k]]] : []))
-				)
+				),
+				descriptionRefs: refs[r.kind].get(r.key) ?? []
 			}
 		];
 	});

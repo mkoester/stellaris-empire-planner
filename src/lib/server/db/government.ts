@@ -3,6 +3,7 @@ import { db } from './client';
 import type { Modifier } from './types';
 import { ETHIC_TAG_TARGETS, type GameplayRefs } from '#lib/ethics.ts';
 import type { TextRef } from '#lib/textRefs.ts';
+import { refsFor } from './descriptionRefs';
 
 export interface EthicImplication {
 	tag: string;
@@ -172,31 +173,6 @@ export function loadEthicGameplayRefs(): GameplayRefs {
 			)
 		)
 	};
-}
-
-// The names a civic's or origin's effect text shows, with the game's tooltip for each, by
-// "civic:<key>" / "origin:<key>" (the extraction's description_ref; RuleText underlines them).
-export function loadDescriptionRefs(): Record<string, TextRef[]> {
-	const rows = db()
-		.prepare(
-			`SELECT source, source_key, label, object, tooltip FROM description_ref
-			 WHERE tooltip IS NOT NULL OR object IS NOT NULL ORDER BY source, source_key, sort_order`
-		)
-		.all() as Array<{
-		source: string;
-		source_key: string;
-		label: string;
-		object: string | null;
-		tooltip: string | null;
-	}>;
-	const out: Record<string, TextRef[]> = {};
-	for (const r of rows)
-		(out[`${r.source}:${r.source_key}`] ??= []).push({
-			label: r.label,
-			tooltip: r.tooltip,
-			object: r.object
-		});
-	return out;
 }
 
 // ── Civics ───────────────────────────────────────────────────────────────────
@@ -419,6 +395,7 @@ export interface CouncilPosition {
 	leaderClasses: string[]; // commander / official / scientist
 	effect: string | null;
 	modifiers: Modifier[];
+	refs: TextRef[]; // names in `effect` and `description`
 }
 
 // civic key → its council position.
@@ -445,6 +422,7 @@ export function loadCouncilPositions(): Record<string, CouncilPosition> {
 			label: r.label,
 			positiveIsGood: r.positive_is_good !== 0
 		});
+	const refs = refsFor('council_position');
 	const out: Record<string, CouncilPosition> = {};
 	for (const r of d
 		.prepare(
@@ -465,7 +443,8 @@ export function loadCouncilPositions(): Record<string, CouncilPosition> {
 			description: r.description,
 			leaderClasses: r.leader_classes ? r.leader_classes.split(',') : [],
 			effect: r.effect,
-			modifiers: mods.get(r.key) ?? []
+			modifiers: mods.get(r.key) ?? [],
+			refs: refs.get(r.key) ?? []
 		};
 	return out;
 }

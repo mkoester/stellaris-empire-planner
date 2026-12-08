@@ -81,7 +81,12 @@ describe('the game DB fits the loaders', () => {
 	it('every object an effect text names has a card, and Adaptive Frames its auto-mod table', () => {
 		const objects = [
 			...new Set(
-				Object.values(loaders.loadDescriptionRefs())
+				[
+					...Object.values(loaders.loadDescriptionRefs()),
+					...['council_position', 'edict', 'agenda', 'building'].flatMap((src) => [
+						...loaders.refsFor(src).values()
+					])
+				]
 					.flat()
 					.flatMap((r) => (r.object ? [r.object] : []))
 			)
