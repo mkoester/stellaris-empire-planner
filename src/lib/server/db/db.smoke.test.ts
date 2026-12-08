@@ -35,6 +35,10 @@ describe('the game DB fits the loaders', () => {
 	it('loadTechCard builds a card for a tech, and none for an unknown key', () => {
 		expect(loaders.loadTechCard('tech_lasers_1')?.title).toBeTruthy();
 		expect(loaders.loadTechCard('no_such_tech')).toBeNull();
+		// its names open their cards: the techs it needs and leads to, the buildings it unlocks
+		const links = loaders.loadTechCard('tech_robotic_workers')?.links.map((l) => l.object);
+		expect(links).toContain('building:building_robot_assembly_plant');
+		expect(links?.some((o) => o?.startsWith('technology:'))).toBe(true);
 	});
 
 	it('loadTraitsForKeys returns the traits asked for', () => {

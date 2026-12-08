@@ -16,14 +16,23 @@
 		content,
 		class: cls = '',
 		placement = 'bottom-start',
-		wide = false
+		size = 'normal',
+		tag = 'span',
+		pinOnClick = true
 	}: {
 		children: Snippet;
 		content: Snippet;
 		class?: string;
 		placement?: 'bottom-end' | 'top-start' | 'top-end' | 'bottom-start';
-		wide?: boolean; // a panel with a table or long lists: twice the width
+		// normal: 20rem · wide: a panel with long lists, 34rem · fit: as wide as its content
+		// (SwapTables' tables)
+		size?: 'normal' | 'wide' | 'fit';
+		tag?: 'span' | 'div'; // div: the trigger wraps block content (a card's description)
+		// false: a click goes through to what the trigger sits in (a pick card's description selects
+		// the card); a middle-click still pins
+		pinOnClick?: boolean;
 	} = $props();
+	const WIDTH = { normal: 'w-80', wide: 'w-[34rem]', fit: '' };
 	// Trigger and Positioner touch on purpose: a line break between them renders as a space
 	// after the trigger, so a comma or colon right after it would read "Name ,".
 
@@ -35,6 +44,7 @@
 		open = pinned;
 	};
 	const onClick = (e: MouseEvent) => {
+		if (!pinOnClick) return;
 		e.stopPropagation();
 		togglePin();
 	};
@@ -85,9 +95,9 @@
 >
 	<Tooltip.Trigger element={trigger} /><Tooltip.Positioner>
 		<Tooltip.Content
-			class="z-50 max-h-[80vh] {wide
-				? 'w-[34rem]'
-				: 'w-80'} max-w-[92vw] space-y-2 overflow-auto rounded-lg border bg-surface-50-950 p-2.5 text-xs shadow-xl {pinned
+			class="z-50 max-h-[80vh] {WIDTH[
+				size
+			]} max-w-[92vw] space-y-2 overflow-auto rounded-lg border bg-surface-50-950 p-2.5 text-xs shadow-xl {pinned
 				? 'border-primary-500/70'
 				: 'border-surface-400-500/30'}"
 			onmousedown={onMiddleDown}
@@ -102,7 +112,8 @@
 </Tooltip>
 
 {#snippet trigger(attrs: Record<string, unknown>)}
-	<span
+	<svelte:element
+		this={tag}
 		{...attrs}
 		class="cursor-help {cls}"
 		role="button"
@@ -110,8 +121,8 @@
 		onclick={onClick}
 		onmousedown={onMiddleDown}
 		onauxclick={onMiddleClick}
-		onkeydown={(e) => e.key === 'Enter' && togglePin()}
+		onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && togglePin()}
 	>
 		{@render children()}
-	</span>
+	</svelte:element>
 {/snippet}

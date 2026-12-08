@@ -36,6 +36,9 @@ All notable changes to this project are documented here. The format follows
   middle-click inside the popup). A pinned popup stays while the pointer moves on, scrolls, and
   opens popups of its own: the traits and jobs in an auto-modding trait's list have their cards.
   Esc or a click outside closes it.
+- More popups open their own: a tech card's needed and following techs and its unlocked
+  buildings, a building's jobs, a branch office's buildings, and the jobs in a "Replaces" table
+  (which now pins like the other popups).
 
 ### Changed
 

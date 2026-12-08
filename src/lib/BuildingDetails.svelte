@@ -8,6 +8,7 @@
 	import RuleText from '#lib/RuleText.svelte';
 	import Tip from '#lib/Tip.svelte';
 	import { workedModifiers, workedOutput } from '#lib/jobs.ts';
+	import RefPopup from '#lib/RefPopup.svelte'; // each job chip opens the job's card
 
 	let { building: b }: { building: ReferenceBuilding } = $props();
 	// The jobs' net output when filled (base values, per #lib/jobs workedOutput).
@@ -44,10 +45,13 @@
 {#if b.jobs.length}
 	<div class="flex flex-wrap gap-1">
 		{#each b.jobs as j (j.job)}
-			<span class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] text-sky-300/90">
+			<RefPopup
+				object={`job:${j.job}`}
+				class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] text-sky-300/90"
+			>
 				{j.name ?? titleCase(j.job)}
 				{num(j.amount)}
-			</span>
+			</RefPopup>
 		{/each}
 	</div>
 	{#if worked.length || workedMods.length}

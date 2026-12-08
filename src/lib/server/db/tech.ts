@@ -1,6 +1,7 @@
 // Technologies: one tech's card (the tooltip), repeatable and fallen-empire techs.
 import { techCard, type TechUnlock } from '#lib/techCard.ts';
 import { db } from './client';
+import type { TextRef } from '#lib/textRefs.ts';
 import type { BuildingJobRow, BuildingResourceRow } from './jobs';
 import type { Modifier } from './types';
 
@@ -12,6 +13,9 @@ export interface TechCard {
 	modifiers: Modifier[];
 	facts: string[];
 	unlocks: string[];
+	// the names in `facts` and `unlocks` that open their own card: the techs it needs and leads
+	// to, the buildings it unlocks (TechPopup renders both through LinkedText)
+	links: TextRef[];
 }
 
 const nameOfTech = (key: string): string =>
@@ -77,6 +81,27 @@ export function loadTechCard(key: string): TechCard | null {
 			)
 			.all(`%"${key}"%`) as Array<{ label: string | null; key: string }>
 	).map((x) => x.label ?? x.key);
+	const prereqs = JSON.parse(t.prerequisites_json ?? '[]') as string[];
+	const prereqsAny = JSON.parse(t.prerequisites_any_json ?? '[]') as string[][];
+	const leadsToKeys = (
+		db()
+			.prepare(`SELECT tech_key FROM technology_requirement WHERE prerequisites_json LIKE ?`)
+			.all(`%"${key}"%`) as Array<{ tech_key: string }>
+	).map((x) => x.tech_key);
+	const buildings = db()
+		.prepare(
+			`SELECT item_key, label FROM technology_unlock
+			 WHERE tech_key = ? AND kind = 'building' AND label IS NOT NULL`
+		)
+		.all(key) as Array<{ item_key: string; label: string }>;
+	const links: TextRef[] = [
+		...[...new Set([...prereqs, ...prereqsAny.flat(), ...leadsToKeys])].map((k) => ({
+			label: nameOfTech(k),
+			tooltip: null,
+			object: `technology:${k}`
+		})),
+		...buildings.map((b) => ({ label: b.label, tooltip: null, object: `building:${b.item_key}` }))
+	];
 	const card = techCard({
 		area: t.area,
 		tier: t.tier,
@@ -84,10 +109,8 @@ export function loadTechCard(key: string): TechCard | null {
 		rare: t.is_rare === 1,
 		dangerous: t.is_dangerous === 1,
 		unlocks,
-		needs: (JSON.parse(t.prerequisites_json ?? '[]') as string[]).map(nameOfTech),
-		needsAny: (JSON.parse(t.prerequisites_any_json ?? '[]') as string[][]).map((g) =>
-			g.map(nameOfTech)
-		),
+		needs: prereqs.map(nameOfTech),
+		needsAny: prereqsAny.map((g) => g.map(nameOfTech)),
 		leadsTo
 	});
 	return {
@@ -95,7 +118,8 @@ export function loadTechCard(key: string): TechCard | null {
 		title: t.label ?? key,
 		description: t.description,
 		modifiers,
-		...card
+		...card,
+		links
 	};
 }
 

@@ -73,7 +73,9 @@
 <span role="presentation" onpointerenter={load} onfocusin={load}>
 	<InfoPopup
 		class={cls}
-		wide={typeof card === 'object' && card?.kind === 'trait' && card.autoMod.length > 0}
+		size={typeof card === 'object' && card?.kind === 'trait' && card.autoMod.length > 0
+			? 'wide'
+			: 'normal'}
 	>
 		{@render children()}
 		{#snippet content()}
