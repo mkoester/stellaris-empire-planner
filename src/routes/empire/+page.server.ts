@@ -9,6 +9,7 @@ import {
 	loadOrigins,
 	loadArchetypes,
 	loadHistoryTraitKeys,
+	loadArkshipTypes,
 	loadBuildingsByUnlock,
 	loadCouncilPositions,
 	loadJobSwapsBySource,
@@ -36,6 +37,7 @@ export const load: PageServerLoad = () => {
 		// Trait-pick / point budgets, checked like the Species page does (see #lib/limits).
 		archetypes: loadArchetypes(),
 		historyTraits: loadHistoryTraitKeys(),
+		arkshipTypes: loadArkshipTypes(), // the Arkship homeworld's type, named
 		// The chips under each civic and origin in "Gameplay Effects", as on their own pages: job
 		// swaps, buildings, branch office buildings, council seat, agendas and edicts.
 		jobSwaps: pickOnly(loadJobSwapsBySource()),

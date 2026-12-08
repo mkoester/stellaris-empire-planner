@@ -152,6 +152,7 @@ export function parseEmpireFile(text: string): Empire[] {
 			origin: asStr(def.origin),
 			planetClass: asStr(def.planet_class),
 			graphicalCulture: asStr(def.graphical_culture),
+			shipSize: asStr(def.ship_size),
 			ethics: asList(def.ethic),
 			civics: asList(def.civics),
 			traits: asList(sp.trait),
@@ -191,6 +192,7 @@ export interface SerializableEmpire {
 	room?: string | null;
 	flag?: EmpireFlag | null;
 	graphicalCulture?: string | null;
+	shipSize?: string | null; // a nomad's arkship type
 	ethics?: string[];
 	civics?: string[];
 	traits?: string[];
@@ -276,6 +278,7 @@ export function serializeEmpire(e: SerializableEmpire, key?: string): string {
 	scalar('system_name', e.systemName);
 	scalar('initializer', e.initializer);
 	scalar('graphical_culture', e.graphicalCulture);
+	scalar('ship_size', e.shipSize);
 
 	const f = e.flag;
 	if (f && (f.iconFile || f.backgroundFile || f.colors?.length)) {

@@ -48,6 +48,10 @@ All notable changes to this project are documented here. The format follows
   the decisions and megastructures that make one (Arcology Project, Habitat Central Complex).
   Needs the extraction's `planet_class_modifier`, `terraform_link` and `planet_class_source`
   (unreleased).
+- Planets: with the Arkship as homeworld, pick its type — Civilian, Scientific or Military
+  Arkship, each with the technology it starts with. The empire file saves it as the game's
+  `ship_size`, the Empire page shows it, and a predefined nomad empire brings its own. Needs the
+  extraction's `prescripted_empire.ship_size` (unreleased).
 
 ### Changed
 

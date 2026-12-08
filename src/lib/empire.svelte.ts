@@ -39,7 +39,11 @@ export interface EmpireDraft {
 	room: string; // diplomacy room backdrop ('' = default_room)
 	flag: EmpireFlag | null;
 	graphicalCulture: string | null;
+	shipSize: string | null; // the arkship type with an Arkship homeworld; null: the game's default (civilian)
 }
+
+// The nomads' homeworld: picking it opens the choice of arkship type (`shipSize`).
+export const ARKSHIP = 'pc_ark';
 
 const emptyFlag = (): EmpireFlag => ({
 	iconCategory: null,
@@ -94,7 +98,8 @@ const empty = (): EmpireDraft => ({
 	initializer: '',
 	room: '',
 	flag: null,
-	graphicalCulture: null
+	graphicalCulture: null,
+	shipSize: null
 });
 
 // The composable sections — used for conflict resolution when loading: a section is
@@ -186,6 +191,7 @@ const SECTIONS: Section[] = [
 		apply: (d, e) => {
 			d.planetClass = e.planetClass;
 			d.initializer = e.initializer ?? '';
+			d.shipSize = e.planetClass === ARKSHIP ? (e.shipSize ?? null) : null;
 		}
 	},
 	{
@@ -290,6 +296,10 @@ export const empire = {
 	},
 	setPlanetClass(p: string | null) {
 		draft.planetClass = p;
+		if (p !== ARKSHIP) draft.shipSize = null; // only an arkship has a type
+	},
+	setShipSize(v: string | null) {
+		draft.shipSize = v;
 	},
 	setInitializer(v: string) {
 		draft.initializer = v;
@@ -348,6 +358,7 @@ export const empire = {
 			room: draft.room || null,
 			flag: draft.flag,
 			graphicalCulture: draft.graphicalCulture,
+			shipSize: draft.shipSize,
 			ethics: draft.ethics,
 			civics: draft.civics,
 			traits: draft.traits

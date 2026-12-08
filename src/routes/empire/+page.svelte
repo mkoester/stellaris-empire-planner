@@ -9,7 +9,7 @@
 		Origin,
 		JobSwap
 	} from '#lib/server/db/index.ts';
-	import { empire } from '#lib/empire.svelte.ts';
+	import { ARKSHIP, empire } from '#lib/empire.svelte.ts';
 	import { parseEmpireFile, serializeEmpire, keyName, shipTypeLabel } from '#lib/empireFile.ts';
 	import {
 		collectEffects,
@@ -527,6 +527,17 @@
 				: draft.initializer
 					? [{ label: 'Home system', value: name(draft.initializer) }]
 					: []),
+			...(draft.planetClass === ARKSHIP
+				? [
+						{
+							label: 'Arkship',
+							value:
+								data.arkshipTypes.find(
+									(a) => a.shipSize === (draft.shipSize ?? 'civilian_arkship_tier_1')
+								)?.name ?? '—'
+						}
+					]
+				: []),
 			{ label: 'Ship type', value: shipTypeLabel(draft.graphicalCulture) }
 		]}
 		<section class="border-surface-400-500/30 space-y-4 rounded-lg border p-4">

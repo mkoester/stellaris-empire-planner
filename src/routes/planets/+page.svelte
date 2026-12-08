@@ -2,7 +2,8 @@
 	import type { PageData } from './$types';
 	import type { PlanetClass } from '#lib/server/db/index.ts';
 	import { groupPlanetClasses, climateBadge } from '#lib/planets.ts';
-	import { empire } from '#lib/empire.svelte.ts';
+	import { ARKSHIP, empire } from '#lib/empire.svelte.ts';
+	import TechPopup from '#lib/TechPopup.svelte';
 	import Tip from '#lib/Tip.svelte';
 	import PlanetInfoPopup from '#lib/PlanetInfoPopup.svelte';
 	import PickCard from '#lib/PickCard.svelte';
@@ -13,6 +14,8 @@
 
 	let { data }: { data: PageData } = $props();
 	const groups = $derived(groupPlanetClasses(data.planetClasses as PlanetClass[]));
+	// what an Arkship homeworld starts with when no type is picked
+	const DEFAULT_ARKSHIP = 'civilian_arkship_tier_1';
 	const initializers = $derived(data.initializers);
 	const draft = $derived(empire.draft);
 	// Debug: render selectable cards as plain elements so their text can be copied.
@@ -76,6 +79,43 @@
 			</select>
 		</label>
 	</section>
+
+	<!-- Arkship type: a nomad empire picks which arkship it starts on -->
+	{#if draft.planetClass === ARKSHIP}
+		<section class="space-y-2 rounded-lg border border-primary-500/40 p-4">
+			<div>
+				<h2 class="text-lg font-semibold">Arkship type</h2>
+				<p class="text-xs opacity-50">
+					The arkship your nomads start on; the game grants its technology at the start. No pick:
+					the game's default, a Civilian Arkship.
+				</p>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				{#each data.arkshipTypes as a (a.shipSize)}
+					{@const selected = (draft.shipSize ?? DEFAULT_ARKSHIP) === a.shipSize}
+					<PickCard
+						class="flex flex-col items-start gap-0.5 rounded border px-3 py-2 text-sm transition-colors {selected
+							? 'border-primary-500 bg-primary-500/10'
+							: 'border-surface-400-500/30 hover:border-surface-400-500/60'}"
+						{debug}
+						{selected}
+						label={a.name ?? a.shipSize}
+						onToggle={() => empire.setShipSize(a.shipSize)}
+					>
+						<span class="font-medium">{a.name ?? a.shipSize}</span>
+						<span class="text-xs opacity-70">
+							starts with <TechPopup
+								tech={a.tech}
+								class="underline decoration-dotted decoration-1 underline-offset-2"
+							>
+								{a.techName ?? a.tech}
+							</TechPopup>
+						</span>
+					</PickCard>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	{#each groups as group (group.label)}
 		<section class="space-y-2">

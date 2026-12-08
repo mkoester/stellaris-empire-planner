@@ -127,6 +127,7 @@ describe('serializeEmpire', () => {
 		'room',
 		'flag',
 		'graphicalCulture',
+		'shipSize',
 		'ethics',
 		'civics',
 		'traits'
@@ -157,6 +158,19 @@ describe('serializeEmpire', () => {
 		expect(back.adjective).toBeNull();
 		expect(back.rulerName).toBeNull();
 		expect(back.traits).toEqual(['trait_intelligent']);
+	});
+
+	it("round-trips a nomad's arkship type as the game's ship_size", () => {
+		// 4.6: prescripted_countries/00_top_countries.txt, the nomad humans
+		const e = {
+			...parseEmpireFile(SAMPLE)[1],
+			planetClass: 'pc_ark',
+			shipSize: 'science_arkship_tier_1'
+		};
+		const text = serializeEmpire(e, e.key);
+		expect(text).toContain('ship_size = "science_arkship_tier_1"');
+		expect(parseEmpireFile(text)[0].shipSize).toBe('science_arkship_tier_1');
+		expect(serializeEmpire({ ...e, shipSize: null }, e.key)).not.toContain('ship_size');
 	});
 });
 
