@@ -4,6 +4,7 @@
 import { db } from './client';
 import { loadJobs, loadBuildings, type Job, type ReferenceBuilding } from './jobs';
 import { loadTraitsForKeys, type Trait } from './species';
+import { loadEntityNames } from './labels';
 import { once } from '#lib/once.ts';
 import { autoModRows } from '#lib/traits.ts';
 
@@ -15,7 +16,9 @@ export interface AutoModRow {
 	jobs: string[]; // job names, once each, in the game's job order
 }
 export type RefCard =
-	| { kind: 'job'; job: Job }
+	// `via`: the civic or origin whose job swap gives the figures, for a job that only exists
+	// through one (Catalytic Technician); null for the job's own base figures
+	| { kind: 'job'; job: Job; via: string | null }
 	| { kind: 'jobs'; jobs: Job[] }
 	| { kind: 'building'; building: ReferenceBuilding }
 	| { kind: 'trait'; name: string | null; trait: Trait; autoMod: AutoModRow[] };
@@ -23,6 +26,29 @@ export type RefCard =
 // Read once per server process: the cards come from the same few tables on every hover.
 const jobsByKey = once(() => new Map(loadJobs().map((j) => [j.key, j])));
 const buildingsByKey = once(() => new Map(loadBuildings().map((b) => [b.key, b])));
+const names = once(() => loadEntityNames());
+
+// A job with no base figures of its own exists only through a swap: its figures there (the
+// first civic/origin by key that swaps it in), with that civic's or origin's name.
+function swappedJob(job: Job): RefCard {
+	const rows = db()
+		.prepare(
+			`SELECT source_key, kind, resource, amount FROM job_swap_resource
+			 WHERE swapped_job = ? AND side = 'swapped' ORDER BY source_key, kind, resource`
+		)
+		.all(job.key) as {
+		source_key: string;
+		kind: 'produces' | 'upkeep';
+		resource: string;
+		amount: number;
+	}[];
+	const source = rows[0]?.source_key;
+	if (!source) return { kind: 'job', job, via: null };
+	const resources = rows
+		.filter((r) => r.source_key === source)
+		.map(({ kind, resource, amount }) => ({ kind, resource, amount }));
+	return { kind: 'job', job: { ...job, resources }, via: names()[source] ?? source };
+}
 
 function traitCard(key: string): RefCard | null {
 	const [trait] = loadTraitsForKeys([key]);
@@ -62,7 +88,8 @@ export function loadRefCard(object: string): RefCard | null {
 	const [kind, key] = [object.slice(0, object.indexOf(':')), object.slice(object.indexOf(':') + 1)];
 	if (kind === 'job') {
 		const job = jobsByKey().get(key);
-		return job ? { kind: 'job', job } : null;
+		if (!job) return null;
+		return job.resources.length ? { kind: 'job', job, via: null } : swappedJob(job);
 	}
 	if (kind === 'jobs') {
 		const jobs = key.split(',').flatMap((k) => jobsByKey().get(k) ?? []);

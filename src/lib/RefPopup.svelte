@@ -73,7 +73,9 @@
 				{/if}
 			{:else if card.kind === 'job'}
 				<div>{@render jobLine(card.job)}</div>
-				<p class="opacity-50">Base output per 100 workforce.</p>
+				<p class="opacity-50">
+					{card.via ? `With ${card.via}, per` : 'Base output per'} 100 workforce.
+				</p>
 				{#if card.job.modifiers.length}{@render modifiers(card.job.modifiers)}{/if}
 				{#if tip}<p class="whitespace-pre-line opacity-60">{tip}</p>{/if}
 			{:else if card.kind === 'jobs'}
@@ -92,28 +94,24 @@
 					</p>{/if}
 				{#if card.autoMod.length}
 					<p class="opacity-60">Turns into, by the pop's job:</p>
-					<table class="w-full">
-						<tbody>
-							{#each card.autoMod as row (row.trait)}
-								<tr class="border-surface-400-500/20 border-t align-top">
-									<td class="py-1 pr-2 font-medium whitespace-nowrap">{row.name ?? row.trait}</td>
-									<td class="py-1 pr-2">
-										{#each row.modifiers as m (m.key)}
-											<div class="whitespace-nowrap">
-												<span class="font-mono {modifierColor(m)}">{formatModifierValue(m)}</span>
-												<span class="opacity-75">{modifierLabel(m)}</span>
-											</div>
-										{/each}
-									</td>
-									<td class="py-1 opacity-60">
-										{row.jobs.slice(0, JOBS_SHOWN).join(', ')}{row.jobs.length > JOBS_SHOWN
-											? `, +${row.jobs.length - JOBS_SHOWN} more`
-											: ''}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
+					<ul class="space-y-1.5">
+						{#each card.autoMod as row (row.trait)}
+							<li class="border-surface-400-500/20 border-t pt-1">
+								<span class="font-medium">{row.name ?? row.trait}</span>
+								{#each row.modifiers as m (m.key)}
+									<span class="ml-1">
+										<span class="font-mono {modifierColor(m)}">{formatModifierValue(m)}</span>
+										<span class="opacity-75">{modifierLabel(m)}</span>
+									</span>
+								{/each}
+								<div class="opacity-55">
+									{row.jobs.slice(0, JOBS_SHOWN).join(', ')}{row.jobs.length > JOBS_SHOWN
+										? `, +${row.jobs.length - JOBS_SHOWN} more`
+										: ''}
+								</div>
+							</li>
+						{/each}
+					</ul>
 				{/if}
 				{#if card.trait.description}
 					<p class="whitespace-pre-line opacity-55">{card.trait.description}</p>

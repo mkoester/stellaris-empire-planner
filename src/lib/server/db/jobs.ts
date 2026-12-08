@@ -204,6 +204,7 @@ export interface BuildingJobRow {
 export interface WorkedJobRow extends BuildingJobRow {
 	name: string | null;
 	resources: JobResource[];
+	modifiers: Modifier[]; // per 100 workforce: what a job gives that is no resource (Roboticist: pop assembly)
 }
 // A building effect other than jobs; `condition` = an ascension perk it needs (else null).
 export interface ReferenceBuildingModifier extends Modifier {
@@ -291,7 +292,8 @@ export function loadBuildings(): ReferenceBuilding[] {
 			job: r.job,
 			amount: r.amount,
 			name: job?.name ?? null,
-			resources: job?.resources ?? []
+			resources: job?.resources ?? [],
+			modifiers: job?.modifiers ?? []
 		});
 	}
 	return rows.map((r) => ({

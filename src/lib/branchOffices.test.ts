@@ -104,7 +104,7 @@ describe('buildingJobs', () => {
 			labelled('planet_doctors_trade_produces_add', 'Trade Produced per 100 Medical Workers'),
 			labelled('planet_crime_floor_add', 'Crime')
 		]),
-		jobs: [{ job: 'miner', name: 'Miner', amount: 200, resources: [] }]
+		jobs: [{ job: 'miner', name: 'Miner', amount: 200, resources: [], modifiers: [] }]
 	} as OwnedBuilding;
 	it('names the jobs it gives and the ones it adds to, each once', () => {
 		expect(buildingJobs(b)).toEqual([

@@ -7,11 +7,12 @@
 	import { ascensionPerkName } from '#lib/precursors.ts';
 	import RuleText from '#lib/RuleText.svelte';
 	import Tip from '#lib/Tip.svelte';
-	import { workedOutput } from '#lib/jobs.ts';
+	import { workedModifiers, workedOutput } from '#lib/jobs.ts';
 
 	let { building: b }: { building: ReferenceBuilding } = $props();
 	// The jobs' net output when filled (base values, per #lib/jobs workedOutput).
 	const worked = $derived(workedOutput(b.jobs));
+	const workedMods = $derived(workedModifiers(b.jobs));
 
 	const titleCase = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 	const num = (n: number) => (Number.isInteger(n) ? n : parseFloat(n.toFixed(2)));
@@ -49,13 +50,19 @@
 			</span>
 		{/each}
 	</div>
-	{#if worked.length}
+	{#if worked.length || workedMods.length}
 		<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px]">
 			<span class="opacity-50">If worked:</span>
 			{#each worked as r (r.resource)}
 				<span class={r.amount > 0 ? 'text-emerald-400' : 'text-red-400'}>
 					{r.amount > 0 ? '+' : '−'}{num(Math.abs(r.amount))}
 					{titleCase(r.resource)}
+				</span>
+			{/each}
+			{#each workedMods as m (m.key)}
+				<span>
+					<span class={modifierColor(m)}>{formatModifierValue(m)}</span>
+					{modifierLabel(m)}
 				</span>
 			{/each}
 		</div>

@@ -26,6 +26,12 @@ All notable changes to this project are documented here. The format follows
 - Traits carry their names from the game everywhere (Species, Portraits, Empire, effect lines):
   "Adaptive Frames" and "Power Drills", not "Auto Mod Robotic" and "Robot Power Drills" made from
   the key. A trait without a name in the game still falls back to its key.
+- A building's "If worked" line adds what its jobs give besides resources: the Robot Assembly
+  Plant's Roboticists "+2 Monthly Mechanical Pop Assembly" (Buildings page and building popups).
+- A job that only exists through a civic's or origin's swap (Catalytic Technician) shows its
+  figures from that swap, named ("With Catalytic Processing").
+- The auto-modding trait popup lists each trait with its effect and jobs below, instead of a table
+  that ran past the popup's edge.
 
 ### Changed
 
