@@ -2,6 +2,7 @@
 import { db } from './client';
 import type { Modifier } from './types';
 import { ETHIC_TAG_TARGETS, type GameplayRefs } from '#lib/ethics.ts';
+import type { TextRef } from '#lib/textRefs.ts';
 
 export interface EthicImplication {
 	tag: string;
@@ -171,6 +172,21 @@ export function loadEthicGameplayRefs(): GameplayRefs {
 			)
 		)
 	};
+}
+
+// The names a civic's or origin's effect text shows, with the game's tooltip for each, by
+// "civic:<key>" / "origin:<key>" (the extraction's description_ref; RuleText underlines them).
+export function loadDescriptionRefs(): Record<string, TextRef[]> {
+	const rows = db()
+		.prepare(
+			`SELECT source, source_key, label, tooltip FROM description_ref
+			 WHERE tooltip IS NOT NULL ORDER BY source, source_key, sort_order`
+		)
+		.all() as Array<{ source: string; source_key: string; label: string; tooltip: string }>;
+	const out: Record<string, TextRef[]> = {};
+	for (const r of rows)
+		(out[`${r.source}:${r.source_key}`] ??= []).push({ label: r.label, tooltip: r.tooltip });
+	return out;
 }
 
 // ── Civics ───────────────────────────────────────────────────────────────────

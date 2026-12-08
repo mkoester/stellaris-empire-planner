@@ -13,7 +13,8 @@ import {
 	loadCouncilPositions,
 	loadJobSwapsBySource,
 	loadOwnedBuildings,
-	loadPickUnlocks
+	loadPickUnlocks,
+	loadDescriptionRefs
 } from '#lib/server/db/index.ts';
 import type { PageServerLoad } from './$types';
 
@@ -41,6 +42,8 @@ export const load: PageServerLoad = () => {
 		buildings: pickOnly(loadBuildingsByUnlock()),
 		owned: loadOwnedBuildings().filter((b) => b.ownerType === 'corporate'),
 		council: pickOnly(loadCouncilPositions()),
-		unlocks: unlocksByPick(loadPickUnlocks())
+		unlocks: unlocksByPick(loadPickUnlocks()),
+		// the names in those texts, with the game's tooltip (RuleText underlines them)
+		descriptionRefs: loadDescriptionRefs()
 	};
 };

@@ -785,7 +785,11 @@
 									<UnlockChips {unlocks} {names} />
 									<BuildingChips buildings={data.buildings[eff.key] ?? []} />
 								</div>
-								<RuleText text={eff.description} class="text-xs opacity-60" />
+								<RuleText
+									text={eff.description}
+									refs={data.descriptionRefs[`${eff.kind}:${eff.key}`]}
+									class="text-xs opacity-60"
+								/>
 							</div>
 						{/each}
 					</div>

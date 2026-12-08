@@ -200,7 +200,11 @@
 						{#if civic.description}
 							{#snippet descBody()}
 								{#if mods.attunement.length}<hr class="my-1 border-current opacity-45" />{/if}
-								<RuleText text={civic.description!} class="text-xs opacity-55" />
+								<RuleText
+									text={civic.description!}
+									refs={data.descriptionRefs[`civic:${civic.key}`]}
+									class="text-xs opacity-55"
+								/>
 							{/snippet}
 							{#if swaps.length}
 								<SwapTables {swaps} placement="top-start" triggerClass="mt-auto block cursor-help">

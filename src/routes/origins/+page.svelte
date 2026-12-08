@@ -209,7 +209,11 @@
 						{#if origin.description}
 							{#snippet descBody()}
 								{#if mods.attunement.length}<hr class="my-1 border-current opacity-45" />{/if}
-								<RuleText text={origin.description!} class="text-xs opacity-55" />
+								<RuleText
+									text={origin.description!}
+									refs={data.descriptionRefs[`origin:${origin.key}`]}
+									class="text-xs opacity-55"
+								/>
 							{/snippet}
 							{#if swaps.length}
 								<SwapTables {swaps} placement="top-start" triggerClass="mt-auto block cursor-help">

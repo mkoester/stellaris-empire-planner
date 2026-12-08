@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format follows
   Civics and Origins pages (job swaps, buildings, branch office buildings, council seat, agendas
   and edicts), and the ethic, civic and trait chips at the top show their modifiers on hover,
   civics also their description.
+- Empire, Civics, Origins: the names in a civic's or origin's effect text (buildings, holdings,
+  jobs, traits, technologies, …) are underlined and show the game's tooltip for them on hover.
+  Needs extraction's `description_ref` (unreleased).
 
 ### Changed
 
