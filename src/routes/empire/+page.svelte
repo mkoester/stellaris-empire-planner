@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	import type { Empire, ModifierSource, Ethic, Civic, Origin } from '#lib/server/db/index.ts';
 	import { empire } from '#lib/empire.svelte.ts';
@@ -29,6 +30,7 @@
 	import { ethicLimits, traitLimits } from '#lib/limits.ts';
 	import AscensionChips from '#lib/AscensionChips.svelte';
 	import StartingCapital from '#lib/StartingCapital.svelte';
+	import Tip from '#lib/Tip.svelte';
 
 	let { data }: { data: PageData } = $props();
 	const predefined = $derived(data.predefined as Empire[]);
@@ -147,16 +149,50 @@
 		resetControls();
 	}
 
-	// Download the current draft as a single-empire .stellaris-empire file (game format).
-	function saveEmpire() {
+	// Save the current draft as a single-empire .stellaris-empire file (game format). Chromium
+	// browsers open a Save dialog for folder and file name (the folder is remembered under `id`);
+	// the others have no such API for a page and download it instead.
+	type SavePicker = (options: {
+		id?: string;
+		suggestedName?: string;
+		types?: { description: string; accept: Record<string, string[]> }[];
+	}) => Promise<FileSystemFileHandle>;
+	const savePicker = () =>
+		(window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+	// Set in the browser only, so the server's HTML and the first client render agree.
+	let canPickFolder = $state(true);
+	onMount(() => {
+		canPickFolder = !!savePicker();
+	});
+
+	async function saveEmpire() {
 		const d = empire.draft;
 		const text = serializeEmpire(empire.toSerializable(), d.name || 'empire');
 		const base = (d.name || 'empire').trim().replace(/[^\w-]+/g, '_') || 'empire';
-		const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-		const url = URL.createObjectURL(blob);
+		const fileName = `${base}.stellaris-empire`;
+		const pick = savePicker();
+		if (pick) {
+			try {
+				const handle = await pick({
+					id: 'stellaris-empire',
+					suggestedName: fileName,
+					types: [
+						{ description: 'Stellaris empire', accept: { 'text/plain': ['.stellaris-empire'] } }
+					]
+				});
+				const out = await handle.createWritable();
+				await out.write(text);
+				await out.close();
+				return;
+			} catch (e) {
+				if ((e as DOMException).name === 'AbortError') return; // dialog cancelled
+				// anything else (e.g. not allowed in an iframe): fall back to a download
+			}
+		}
+		const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = `${base}.stellaris-empire`;
+		a.download = fileName;
 		document.body.appendChild(a);
 		a.click();
 		a.remove();
@@ -450,9 +486,17 @@
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h2 class="text-xl font-semibold">{draft.name || 'Current empire'}</h2>
 				<div class="flex flex-wrap items-center gap-2">
-					<button class="btn preset-filled-primary-500 text-sm" onclick={saveEmpire}>
-						Save .stellaris-empire
-					</button>
+					<Tip
+						text={canPickFolder
+							? ''
+							: 'This browser saves to its download folder. To choose the folder and file name, turn on "Always ask where to save files" in its settings (Firefox: Settings → General → Files and Applications), or use a Chromium browser.'}
+					>
+						{#snippet trigger(a)}
+							<button {...a} class="btn preset-filled-primary-500 text-sm" onclick={saveEmpire}>
+								Save .stellaris-empire{canPickFolder ? '…' : ''}
+							</button>
+						{/snippet}
+					</Tip>
 					{#if confirmReset}
 						<span class="text-sm opacity-70">Reset everything?</span>
 						<button
