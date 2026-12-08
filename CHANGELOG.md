@@ -42,6 +42,12 @@ All notable changes to this project are documented here. The format follows
 - Council seats' effects and descriptions, and edicts', agendas' and buildings' descriptions
   underline the names in them like civic and origin texts (an automation building's Farmers, a
   seat's jobs). Needs the extraction's `description_ref` for those sources (unreleased).
+- Planets: each colonizable world has an "info" popup: what a colony there gets (Gaia's +10%
+  job output, an Ecumenopolis' +20%), and how to get one: the origins that start on it,
+  terraforming (from which worlds, needing which ascension perk or tech, base cost and time), and
+  the decisions and megastructures that make one (Arcology Project, Habitat Central Complex).
+  Needs the extraction's `planet_class_modifier`, `terraform_link` and `planet_class_source`
+  (unreleased).
 
 ### Changed
 

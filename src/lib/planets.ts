@@ -1,5 +1,6 @@
 // Presentation helpers for the /planets reference. Pure data → display logic.
-import type { PlanetClass } from '#lib/server/db/index.ts';
+import type { PlanetClass, Trigger } from '#lib/server/db/index.ts';
+import { positiveLeaves } from '#lib/triggers.ts';
 
 export interface PlanetGroup {
 	label: string;
@@ -54,4 +55,54 @@ export function climateBadge(climate: string | null): string {
 		default:
 			return 'bg-surface-500/20 opacity-60';
 	}
+}
+
+// ── How a special world is reached ──────────────────────────────────────────────
+
+export interface TerraformLink {
+	from: string;
+	condition: Trigger | null; // shown as missing in game (a technology)
+	potential: Trigger | null; // hides the link unless met (an ascension perk)
+	energy: number | null;
+	days: number | null;
+}
+export type NeedKind = 'ascension_perk' | 'technology' | 'origin';
+export interface TerraformRoute {
+	needs: { kind: NeedKind; key: string }[]; // every one of them; none = any empire
+	from: string[]; // planet classes, in the links' order
+	energy: [number, number] | null; // base cost, lowest and highest over `from`
+	days: [number, number] | null;
+}
+
+const NEED_LEAVES: [string, NeedKind][] = [
+	['has_ascension_perk', 'ascension_perk'],
+	['has_technology', 'technology'],
+	['has_origin', 'origin']
+];
+const span = (xs: (number | null)[]): [number, number] | null => {
+	const v = xs.filter((x): x is number => x !== null);
+	return v.length ? [Math.min(...v), Math.max(...v)] : null;
+};
+
+// A class's terraforming links, grouped by what they require: the ascension perks, techs and
+// origins either trigger names outside a `not` (World Shaper for Gaia; a link open to anyone
+// needs only its tech). An `or` with a rarer alternative (Gaia's Terraforming Nucleus flag)
+// still lists the perk — the common way there.
+export function groupTerraform(links: TerraformLink[]): TerraformRoute[] {
+	const groups = new Map<string, { needs: TerraformRoute['needs']; links: TerraformLink[] }>();
+	for (const l of links) {
+		const needs = NEED_LEAVES.flatMap(([leaf, kind]) =>
+			[...new Set([l.condition, l.potential].flatMap((t) => positiveLeaves(t, leaf)))]
+				.sort()
+				.map((key) => ({ kind, key }))
+		);
+		const id = needs.map((n) => `${n.kind}:${n.key}`).join(',');
+		(groups.get(id) ?? groups.set(id, { needs, links: [] }).get(id)!).links.push(l);
+	}
+	return [...groups.values()].map((g) => ({
+		needs: g.needs,
+		from: [...new Set(g.links.map((l) => l.from))],
+		energy: span(g.links.map((l) => l.energy)),
+		days: span(g.links.map((l) => l.days))
+	}));
 }

@@ -4,6 +4,7 @@
 	import { groupPlanetClasses, climateBadge } from '#lib/planets.ts';
 	import { empire } from '#lib/empire.svelte.ts';
 	import Tip from '#lib/Tip.svelte';
+	import PlanetInfoPopup from '#lib/PlanetInfoPopup.svelte';
 	import PickCard from '#lib/PickCard.svelte';
 	import { compatChecker } from '#lib/compat.ts';
 	import { conflictClass } from '#lib/conflict.ts';
@@ -118,6 +119,13 @@
 										<Tip text="A default startable climate" class="text-[10px] opacity-40">
 											start
 										</Tip>
+									{/if}
+									{#if data.planetInfo.info[pc.key]}
+										<PlanetInfoPopup
+											name={pc.name ?? pc.key}
+											info={data.planetInfo.info[pc.key]}
+											names={data.planetInfo.names}
+										/>
 									{/if}
 								</PickCard>
 							{/snippet}
