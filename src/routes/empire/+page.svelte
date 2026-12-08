@@ -1,7 +1,15 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
-	import type { Empire, ModifierSource, Ethic, Civic, Origin } from '#lib/server/db/index.ts';
-	import { empire } from '#lib/empire.svelte.ts';
+	import type {
+		Empire,
+		ModifierSource,
+		Ethic,
+		Civic,
+		Origin,
+		JobSwap
+	} from '#lib/server/db/index.ts';
+	import { ARKSHIP, empire } from '#lib/empire.svelte.ts';
 	import { parseEmpireFile, serializeEmpire, keyName, shipTypeLabel } from '#lib/empireFile.ts';
 	import {
 		collectEffects,
@@ -15,7 +23,8 @@
 		modifierColor,
 		modifierLabel
 	} from '#lib/civics.ts';
-	import { combineImplications, combinePolicyRestrictions, MONUMENT_BONUSES } from '#lib/ethics.ts';
+	import { groupGameplay, MONUMENT_BONUSES, type GameplayRefs } from '#lib/ethics.ts';
+	import GameplayImplications from '#lib/GameplayImplications.svelte';
 	import RuleText from '#lib/RuleText.svelte';
 	import LockIcon from '#lib/LockIcon.svelte';
 	import {
@@ -28,6 +37,13 @@
 	import { ethicLimits, traitLimits } from '#lib/limits.ts';
 	import AscensionChips from '#lib/AscensionChips.svelte';
 	import StartingCapital from '#lib/StartingCapital.svelte';
+	import Tip from '#lib/Tip.svelte';
+	import SwapTables from '#lib/SwapTables.svelte';
+	import BuildingChips from '#lib/BuildingChips.svelte';
+	import CouncilChip from '#lib/CouncilChip.svelte';
+	import BranchOfficeChip from '#lib/BranchOfficeChip.svelte';
+	import UnlockChips from '#lib/UnlockChips.svelte';
+	import { civicBoosts } from '#lib/branchOffices.ts';
 
 	let { data }: { data: PageData } = $props();
 	const predefined = $derived(data.predefined as Empire[]);
@@ -146,16 +162,50 @@
 		resetControls();
 	}
 
-	// Download the current draft as a single-empire .stellaris-empire file (game format).
-	function saveEmpire() {
+	// Save the current draft as a single-empire .stellaris-empire file (game format). Chromium
+	// browsers open a Save dialog for folder and file name (the folder is remembered under `id`);
+	// the others have no such API for a page and download it instead.
+	type SavePicker = (options: {
+		id?: string;
+		suggestedName?: string;
+		types?: { description: string; accept: Record<string, string[]> }[];
+	}) => Promise<FileSystemFileHandle>;
+	const savePicker = () =>
+		(window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+	// Set in the browser only, so the server's HTML and the first client render agree.
+	let canPickFolder = $state(true);
+	onMount(() => {
+		canPickFolder = !!savePicker();
+	});
+
+	async function saveEmpire() {
 		const d = empire.draft;
 		const text = serializeEmpire(empire.toSerializable(), d.name || 'empire');
 		const base = (d.name || 'empire').trim().replace(/[^\w-]+/g, '_') || 'empire';
-		const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-		const url = URL.createObjectURL(blob);
+		const fileName = `${base}.stellaris-empire`;
+		const pick = savePicker();
+		if (pick) {
+			try {
+				const handle = await pick({
+					id: 'stellaris-empire',
+					suggestedName: fileName,
+					types: [
+						{ description: 'Stellaris empire', accept: { 'text/plain': ['.stellaris-empire'] } }
+					]
+				});
+				const out = await handle.createWritable();
+				await out.write(text);
+				await out.close();
+				return;
+			} catch (e) {
+				if ((e as DOMException).name === 'AbortError') return; // dialog cancelled
+				// anything else (e.g. not allowed in an iframe): fall back to a download
+			}
+		}
+		const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = `${base}.stellaris-empire`;
+		a.download = fileName;
 		document.body.appendChild(a);
 		a.click();
 		a.remove();
@@ -236,18 +286,51 @@
 
 	const ethicMap = $derived(new Map(ethics.map((e) => [e.key, e])));
 	const selectedEthics = $derived(ethics.filter((e) => draft.ethics.includes(e.key)));
-	const implications = $derived(combineImplications(selectedEthics));
-	const policyRestrictions = $derived(combinePolicyRestrictions(selectedEthics));
+	const ethicGroups = $derived(groupGameplay(selectedEthics, data.gameplayRefs as GameplayRefs));
 
 	// "Gameplay effects" = the cleaned rule descriptions of the chosen civics + origin.
 	const gameplayEffects = $derived([
 		...civics
 			.filter((c) => draft.civics.includes(c.key) && c.description)
-			.map((c) => ({ kind: 'civic', name: c.name ?? c.key, description: c.description! })),
+			.map((c) => ({
+				kind: 'civic' as const,
+				key: c.key,
+				name: c.name ?? c.key,
+				description: c.description!
+			})),
 		...origins
 			.filter((o) => o.key === draft.origin && o.description)
-			.map((o) => ({ kind: 'origin', name: o.name ?? o.key, description: o.description! }))
+			.map((o) => ({
+				kind: 'origin' as const,
+				key: o.key,
+				name: o.name ?? o.key,
+				description: o.description!
+			}))
 	]);
+	// Their chips, as on the Civics and Origins pages: what each one adds beyond its modifiers.
+	const jobSwaps = $derived((data.jobSwaps ?? {}) as Record<string, JobSwap[]>);
+	const boosts = $derived(
+		new Map(
+			civicBoosts(
+				data.owned.filter((b) => b.ownerType === 'corporate'),
+				civics
+			).map((b) => [b.civic.key, b])
+		)
+	);
+
+	// Hover text of an ethic, civic or trait chip: its modifiers, then its description.
+	const descriptions = $derived(
+		new Map<string, string | null>(civics.map((c) => [c.key, c.description]))
+	);
+	function pickTip(key: string): string {
+		const src = modifierIndex[key];
+		const lines = [
+			...(src?.modifiers ?? []).map((m) => `${formatModifierValue(m)}  ${modifierLabel(m)}`),
+			...(src?.scaling ?? []).map(formatScalingModifier)
+		];
+		const desc = descriptions.get(key);
+		return [...lines, ...(desc ? [lines.length ? `\n${desc}` : desc] : [])].join('\n');
+	}
 
 	// Monument-planet ethic bonuses for exactly the ethics this empire holds (regular vs fanatic).
 	const monumentRows = $derived.by(() => {
@@ -444,15 +527,34 @@
 				: draft.initializer
 					? [{ label: 'Home system', value: name(draft.initializer) }]
 					: []),
+			...(draft.planetClass === ARKSHIP
+				? [
+						{
+							label: 'Arkship',
+							value:
+								data.arkshipTypes.find(
+									(a) => a.shipSize === (draft.shipSize ?? 'civilian_arkship_tier_1')
+								)?.name ?? '—'
+						}
+					]
+				: []),
 			{ label: 'Ship type', value: shipTypeLabel(draft.graphicalCulture) }
 		]}
 		<section class="border-surface-400-500/30 space-y-4 rounded-lg border p-4">
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h2 class="text-xl font-semibold">{draft.name || 'Current empire'}</h2>
 				<div class="flex flex-wrap items-center gap-2">
-					<button class="btn preset-filled-primary-500 text-sm" onclick={saveEmpire}>
-						Save .stellaris-empire
-					</button>
+					<Tip
+						text={canPickFolder
+							? ''
+							: 'This browser saves to its download folder. To choose the folder and file name, turn on "Always ask where to save files" in its settings (Firefox: Settings → General → Files and Applications), or use a Chromium browser.'}
+					>
+						{#snippet trigger(a)}
+							<button {...a} class="btn preset-filled-primary-500 text-sm" onclick={saveEmpire}>
+								Save .stellaris-empire{canPickFolder ? '…' : ''}
+							</button>
+						{/snippet}
+					</Tip>
 					{#if confirmReset}
 						<span class="text-sm opacity-70">Reset everything?</span>
 						<button
@@ -490,9 +592,12 @@
 						<div class="mb-1 text-[11px] uppercase opacity-40">{label}</div>
 						<div class="flex flex-wrap gap-1.5">
 							{#each keys as k (k)}
-								<span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {cls}">
+								<Tip
+									text={pickTip(k)}
+									class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {cls}"
+								>
 									{name(k)}{#if locked?.has(k)}<LockIcon size={11} />{/if}
-								</span>
+								</Tip>
 							{/each}
 						</div>
 					</div>
@@ -507,14 +612,15 @@
 						<div class="mb-1 text-[11px] uppercase opacity-40">{label}</div>
 						<div class="flex flex-wrap gap-1.5">
 							{#each all as k (k)}
-								<span
+								<Tip
+									text={pickTip(k)}
 									class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {traitChipClass(
 										k,
 										base
 									)}"
 								>
 									{name(k)}
-								</span>
+								</Tip>
 							{/each}
 						</div>
 					</div>
@@ -628,29 +734,16 @@
 		<StartingCapital {draft} {data} names={{ ...names, ...data.capitalNames }} />
 
 		<!-- Gameplay: ethic implications + civic/origin effect descriptions, with sources -->
-		{#if implications.length || policyRestrictions.length || gameplayEffects.length || ascGates.length}
+		{#if ethicGroups.length || gameplayEffects.length || ascGates.length}
 			<section class="border-surface-400-500/30 space-y-4 rounded-lg border p-4">
 				<h2 class="text-xl font-semibold">Gameplay</h2>
 
-				{#if implications.length || policyRestrictions.length}
+				{#if ethicGroups.length}
 					<div class="space-y-1">
 						<h3 class="text-xs font-semibold tracking-wide uppercase opacity-50">
 							Gameplay Implications <span class="font-normal opacity-60">(from ethics)</span>
 						</h3>
-						<ul class="space-y-1">
-							{#each implications as imp, i (i)}
-								<li class="text-sm">
-									<span class="opacity-80">{imp.label}</span>
-									<span class="text-xs opacity-45"> (from {imp.sources.join(', ')})</span>
-								</li>
-							{/each}
-							{#each policyRestrictions as pr, i (i)}
-								<li class="text-sm">
-									<span class="opacity-80">{pr.label}</span>
-									<span class="text-xs opacity-45"> (from {pr.sources.join(', ')})</span>
-								</li>
-							{/each}
-						</ul>
+						<GameplayImplications groups={ethicGroups} />
 					</div>
 				{/if}
 
@@ -688,13 +781,26 @@
 								(from civics &amp; origins)
 							</span>
 						</h3>
-						{#each gameplayEffects as eff (eff.kind + eff.name)}
-							<div class="space-y-0.5">
-								<div class="text-sm font-medium">
+						{#each gameplayEffects as eff (eff.kind + eff.key)}
+							{@const swaps = jobSwaps[eff.key] ?? []}
+							{@const unlocks = data.unlocks[`${eff.kind}:${eff.key}`]}
+							{@const council = eff.kind === 'civic' ? data.council[eff.key] : undefined}
+							{@const boost = eff.kind === 'civic' ? boosts.get(eff.key) : undefined}
+							<div class="space-y-1">
+								<div class="flex flex-wrap items-center gap-1.5 text-sm font-medium">
 									{eff.name}
 									<span class="text-xs font-normal opacity-45">({eff.kind})</span>
+									{#if swaps.length}<SwapTables {swaps} />{/if}
+									{#if council}<CouncilChip position={council} />{/if}
+									{#if boost}<BranchOfficeChip {boost} />{/if}
+									<UnlockChips {unlocks} {names} />
+									<BuildingChips buildings={data.buildings[eff.key] ?? []} />
 								</div>
-								<RuleText text={eff.description} class="text-xs opacity-60" />
+								<RuleText
+									text={eff.description}
+									refs={data.descriptionRefs[`${eff.kind}:${eff.key}`]}
+									class="text-xs opacity-60"
+								/>
 							</div>
 						{/each}
 					</div>

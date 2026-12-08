@@ -5,6 +5,7 @@
 	import { formatModifierValue, modifierColor, modifierLabel } from '#lib/civics.ts';
 	import { jobCount } from '#lib/branchOffices.ts';
 	import InfoPopup from '#lib/InfoPopup.svelte';
+	import RefPopup from '#lib/RefPopup.svelte'; // a building's own card
 
 	let { boost }: { boost: CivicBoost } = $props();
 	const num = (n: number) => (Number.isInteger(n) ? n : parseFloat(n.toFixed(2)));
@@ -19,7 +20,14 @@
 		</div>
 		{#each boost.buildings as row (row.building.key)}
 			<div class="space-y-0.5">
-				<div class="font-medium">{row.building.name ?? row.building.key}</div>
+				<div class="font-medium">
+					<RefPopup
+						object={`building:${row.building.key}`}
+						class="underline decoration-dotted decoration-1 underline-offset-2"
+					>
+						{row.building.name ?? row.building.key}
+					</RefPopup>
+				</div>
 				<ul class="space-y-0.5">
 					{#each row.effects as e, i (i)}
 						{@const jobs = jobCount(e)}

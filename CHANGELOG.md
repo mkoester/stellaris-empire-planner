@@ -6,6 +6,74 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-08
+
+### Added
+
+- The popup of an edict that a civic, origin or authority opens shows its base cost, upkeep and
+  duration (before the empire's modifiers); tradition and perk edicts now say "Base cost" too.
+- Empire: "Save .stellaris-empire…" opens a Save dialog to choose the folder and file name in
+  Chrome, Edge and other Chromium browsers, which remember the folder. Firefox and Safari still
+  download it; the button's tooltip says how to get a Save dialog there.
+- Empire: each civic and origin under Gameplay Effects carries the chips its card has on the
+  Civics and Origins pages (job swaps, buildings, branch office buildings, council seat, agendas
+  and edicts), and the ethic, civic and trait chips at the top show their modifiers on hover,
+  civics also their description.
+- Empire, Civics, Origins: the names in a civic's or origin's effect text (buildings, holdings,
+  jobs, traits, technologies, …) are underlined and show the game's tooltip for them on hover.
+  A job shows its base output per 100 workforce, a group of jobs ("Industrial Jobs") its jobs, a
+  building its numbers, a technology its card, and an auto-modding trait (Adaptive Frames) what
+  it turns into for which jobs, with the effects. The cards load on first hover (`/api/ref`).
+  Needs extraction's `description_ref`, `job_auto_trait` and `trait.name` (0.1.32).
+- Traits carry their names from the game everywhere (Species, Portraits, Empire, effect lines):
+  "Adaptive Frames" and "Power Drills", not "Auto Mod Robotic" and "Robot Power Drills" made from
+  the key. A trait without a name in the game still falls back to its key.
+- A building's "If worked" line adds what its jobs give besides resources: the Robot Assembly
+  Plant's Roboticists "+2 Monthly Mechanical Pop Assembly" (Buildings page and building popups).
+- A job that only exists through a civic's or origin's swap (Catalytic Technician) shows its
+  figures from that swap, named ("With Catalytic Processing").
+- The auto-modding trait popup is twice as wide and lists each trait with its effect and jobs
+  below, instead of a table that ran past the popup's edge. "+N more" shows the rest on click.
+- Popups can be pinned, as the game locks a tooltip: click or middle-click the name (or
+  middle-click inside the popup). A pinned popup stays while the pointer moves on, scrolls, and
+  opens popups of its own: the traits and jobs in an auto-modding trait's list have their cards.
+  Esc or a click outside closes it.
+- More popups open their own: a tech card's needed and following techs and its unlocked
+  buildings, a building's jobs, a branch office's buildings, and the jobs in a "Replaces" table
+  (which now pins like the other popups).
+- Council seats' effects and descriptions, and edicts', agendas' and buildings' descriptions
+  underline the names in them like civic and origin texts (an automation building's Farmers, a
+  seat's jobs). Needs the extraction's `description_ref` for those sources (0.1.32).
+- Planets: each colonizable world has an "info" popup: what a colony there gets (Gaia's +10%
+  job output, an Ecumenopolis' +20%), and how to get one: the origins that start on it,
+  terraforming (from which worlds, needing which ascension perk or tech, base cost and time), and
+  the decisions and megastructures that make one (Arcology Project, Habitat Central Complex).
+  Needs the extraction's `planet_class_modifier`, `terraform_link` and `planet_class_source`
+  (0.1.32).
+- Planets: with the Arkship as homeworld, pick its type — Civilian, Scientific or Military
+  Arkship, each with the technology it starts with. The empire file saves it as the game's
+  `ship_size`, the Empire page shows it, and a predefined nomad empire brings its own. Needs the
+  extraction's `prescripted_empire.ship_size` (0.1.32).
+
+### Changed
+
+- Empire and Ethics: the ethics' gameplay implications are grouped by area (Government, Policies by
+  category and policy, Species Rights, Diplomacy, …). A forbidden policy option always names its
+  policy ("Artificial Intelligence: cannot use Outlawed", not a bare "Outlawed"), a rule the ethic
+  states twice is listed once, and policies, options and living standards show the game's
+  description on hover.
+
+### Fixed
+
+- A name with a tooltip is no longer followed by a stray space, so a comma or colon right after
+  one no longer reads "Name ,".
+- Ethics: Gestalt Consciousness can be picked again. Since 0.1.7, which left out 4.6's absolute
+  ethics (cost 3), it was missing too: it costs 3 as well.
+- Ethics: picking Materialist and then Xenophile no longer breaks the page with a 500. Xenophile
+  forbids two policy options both named "Extermination", and the list was keyed by name. An
+  option name that several policies share now carries its policy's: "Extermination
+  (Pre-Sapients)", "Extermination (Disconnected Drones)".
+
 ## [0.2.2] - 2026-12-05
 
 ### Added

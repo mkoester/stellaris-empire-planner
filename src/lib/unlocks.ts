@@ -3,6 +3,7 @@
 // Scripted triggers the extraction keeps as leaves are resolved here, after the game's
 // `common/scripted_triggers/00_scripted_triggers.txt` (4.5.2).
 import type { Trigger } from '#lib/server/db/index.ts';
+import type { TextRef } from '#lib/textRefs.ts';
 import type { ConditionalModifier } from '#lib/server/db/index.ts';
 import { positiveLeaves } from '#lib/triggers.ts';
 
@@ -18,8 +19,11 @@ export interface Unlock {
 	allow: Trigger | null;
 	modifiers: ConditionalModifier[]; // an edict's while active, an agenda's while launching
 	finish: ConditionalModifier[]; // an agenda's once launched
+	cost: Record<string, Record<string, number>> | null; // an edict's {cost: {unity: 10}, upkeep: {…}}
+	length: number | null; // an edict's days; -1 = until cancelled
 	picks: Pick[];
 	needNames: Record<string, string>; // traditions and ascension perks its trigger names
+	descriptionRefs: TextRef[]; // names in `description`
 }
 
 const SCRIPTED: Record<string, Pick[]> = {

@@ -21,7 +21,8 @@ const seat = (key: string, name: string, classes: string[], mod: string): Counci
 	description: null,
 	leaderClasses: classes,
 	effect: null,
-	modifiers: [{ key: mod, value: 0.02, label: null, positiveIsGood: true }]
+	modifiers: [{ key: mod, value: 0.02, label: null, positiveIsGood: true }],
+	refs: []
 });
 
 const civics = [

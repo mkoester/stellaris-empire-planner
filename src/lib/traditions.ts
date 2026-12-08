@@ -244,18 +244,25 @@ export function durationText(days: number): string {
 	return days % 360 === 0 ? `${days / 360} year${days === 360 ? '' : 's'}` : `${days} days`;
 }
 
-export function edictTip(e: Edict): string {
-	const lines = [`Edict: ${e.name ?? e.key}`];
+// An edict's base cost, upkeep and duration in one line, or null if it has none. Base: as the
+// game files state them, before the empire's edict cost modifiers.
+export function edictCostText(cost: Edict['cost'], length: number | null): string | null {
 	const amounts = (r: Record<string, number> | undefined) =>
 		Object.entries(r ?? {})
 			.map(([res, n]) => `${n} ${resourceName(res)}`)
 			.join(', ');
-	const cost = [
-		e.cost?.cost && `Cost ${amounts(e.cost.cost)}`,
-		e.cost?.upkeep && `upkeep ${amounts(e.cost.upkeep)}/month`,
-		e.length !== null && `lasts ${durationText(e.length)}`
+	const parts = [
+		cost?.cost && `Base cost ${amounts(cost.cost)}`,
+		cost?.upkeep && `upkeep ${amounts(cost.upkeep)}/month`,
+		length !== null && `lasts ${durationText(length)}`
 	].filter(Boolean);
-	if (cost.length) lines.push(cost.join(' · '));
+	return parts.length ? parts.join(' · ') : null;
+}
+
+export function edictTip(e: Edict): string {
+	const lines = [`Edict: ${e.name ?? e.key}`];
+	const cost = edictCostText(e.cost, e.length);
+	if (cost) lines.push(cost);
 	lines.push(...e.modifiers.map(modLine));
 	if (e.tooltip) lines.push(e.tooltip);
 	if (e.description) lines.push('', e.description);

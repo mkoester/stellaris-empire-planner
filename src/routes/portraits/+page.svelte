@@ -10,12 +10,16 @@
 	let query = $state('');
 	let onlyBonus = $state(false);
 
+	// A trait's name in the game ("Adaptive Frames"), else its key made readable.
 	function formatKey(key: string): string {
-		return key
-			.replace(/^trait_/, '')
-			.split('_')
-			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-			.join(' ');
+		return (
+			(data.names as Record<string, string>)[key] ??
+			key
+				.replace(/^trait_/, '')
+				.split('_')
+				.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+				.join(' ')
+		);
 	}
 
 	// The wiki names portrait image files by phenotype + number (e.g. "Humanoid hp 16.png",

@@ -15,7 +15,6 @@
 	import { conflictClass, pickClass } from '#lib/conflict.ts';
 	import CapitalContributions from '#lib/CapitalContributions.svelte';
 	import { completeDraft, contributionRows, mentioned } from '#lib/startCapital.ts';
-	import { prettyKey } from '#lib/civics.ts';
 	import { betterVersions, traitRequirementLines } from '#lib/traits.ts';
 	import { settings } from '#lib/settings.svelte.ts';
 	import { tick } from 'svelte';
@@ -205,7 +204,7 @@
 	}
 	const historyName = (key: string) => {
 		const s = key.replace('trait_robot_history_', '');
-		return s.charAt(0).toUpperCase() + s.slice(1);
+		return (data.names as Record<string, string>)[key] ?? s.charAt(0).toUpperCase() + s.slice(1);
 	};
 
 	const visibleTraits = $derived(
@@ -387,12 +386,16 @@
 		);
 	}
 
+	// A trait's name in the game ("Adaptive Frames"), else its key made readable.
 	function formatKey(key: string): string {
-		return key
-			.replace(/^trait_/, '')
-			.split('_')
-			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-			.join(' ');
+		return (
+			(data.names as Record<string, string>)[key] ??
+			key
+				.replace(/^trait_/, '')
+				.split('_')
+				.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+				.join(' ')
+		);
 	}
 
 	function formatTag(tag: string): string {
@@ -440,7 +443,7 @@
 		return contributionRows(
 			[...byBase].map(([base, c]) => ({
 				key: base,
-				label: prettyKey(base.replace(/^trait_/, '')),
+				label: formatKey(base),
 				active:
 					empire.draft.speciesClass !== null &&
 					data.baseTraitByClass[empire.draft.speciesClass] === base,

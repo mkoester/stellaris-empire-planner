@@ -1,5 +1,7 @@
 // Pop jobs, job swaps, reference buildings.
 import { db } from './client';
+import { refsFor } from './descriptionRefs';
+import type { TextRef } from '#lib/textRefs.ts';
 import type { Modifier } from './types';
 import type { Trigger } from './traditions';
 
@@ -204,6 +206,7 @@ export interface BuildingJobRow {
 export interface WorkedJobRow extends BuildingJobRow {
 	name: string | null;
 	resources: JobResource[];
+	modifiers: Modifier[]; // per 100 workforce: what a job gives that is no resource (Roboticist: pop assembly)
 }
 // A building effect other than jobs; `condition` = an ascension perk it needs (else null).
 export interface ReferenceBuildingModifier extends Modifier {
@@ -219,6 +222,7 @@ export interface ReferenceBuilding {
 	jobs: WorkedJobRow[];
 	modifiers: ReferenceBuildingModifier[];
 	unlockedBy: string[]; // the civics/origins it requires
+	descriptionRefs: TextRef[]; // names in `description`
 }
 
 export function loadBuildings(): ReferenceBuilding[] {
@@ -283,6 +287,7 @@ export function loadBuildings(): ReferenceBuilding[] {
 			r.owner_key
 		);
 	const jobs = new Map(loadJobs().map((j) => [j.key, j]));
+	const refs = refsFor('building');
 	const jobBy = new Map<string, WorkedJobRow[]>();
 	for (const r of jobRows) {
 		if (!jobBy.has(r.building_key)) jobBy.set(r.building_key, []);
@@ -291,7 +296,8 @@ export function loadBuildings(): ReferenceBuilding[] {
 			job: r.job,
 			amount: r.amount,
 			name: job?.name ?? null,
-			resources: job?.resources ?? []
+			resources: job?.resources ?? [],
+			modifiers: job?.modifiers ?? []
 		});
 	}
 	return rows.map((r) => ({
@@ -299,7 +305,8 @@ export function loadBuildings(): ReferenceBuilding[] {
 		resources: resBy.get(r.key) ?? [],
 		jobs: jobBy.get(r.key) ?? [],
 		modifiers: modBy.get(r.key) ?? [],
-		unlockedBy: unlockBy.get(r.key) ?? []
+		unlockedBy: unlockBy.get(r.key) ?? [],
+		descriptionRefs: refs.get(r.key) ?? []
 	}));
 }
 

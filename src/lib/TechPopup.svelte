@@ -6,6 +6,7 @@
 	import type { Snippet } from 'svelte';
 	import { formatModifierValue, modifierColor, modifierLabel } from '#lib/civics.ts';
 	import InfoPopup from '#lib/InfoPopup.svelte';
+	import LinkedText from '#lib/LinkedText.svelte'; // techs and buildings in it open their cards
 	import type { TechCard } from '#lib/server/db/tech.ts';
 
 	let {
@@ -41,7 +42,9 @@
 				<p class="opacity-60">Could not load this tech's card. Hover again to retry.</p>
 			{:else}
 				<p class="text-sm font-semibold">{card.title}</p>
-				{#if card.facts.length}<p class="opacity-60">{card.facts.join(' · ')}</p>{/if}
+				{#if card.facts.length}<p class="opacity-60">
+						<LinkedText text={card.facts.join(' · ')} refs={card.links} />
+					</p>{/if}
 				{#if card.modifiers.length}
 					<ul class="space-y-0.5">
 						{#each card.modifiers as m (m.key)}
@@ -56,7 +59,9 @@
 				{/if}
 				{#if card.unlocks.length}
 					<ul class="space-y-0.5 opacity-80">
-						{#each card.unlocks as u, i (i)}<li>{u}</li>{/each}
+						{#each card.unlocks as u, i (i)}<li>
+								<LinkedText text={u} refs={card.links} />
+							</li>{/each}
 					</ul>
 				{/if}
 				{#if card.description}<p class="italic opacity-60">{card.description}</p>{/if}

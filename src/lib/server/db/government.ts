@@ -1,6 +1,9 @@
 // Ethics, civics, authorities, origins.
 import { db } from './client';
 import type { Modifier } from './types';
+import { ETHIC_TAG_TARGETS, type GameplayRefs } from '#lib/ethics.ts';
+import type { TextRef } from '#lib/textRefs.ts';
+import { refsFor } from './descriptionRefs';
 
 export interface EthicImplication {
 	tag: string;
@@ -11,6 +14,7 @@ export interface PolicyRestriction {
 	policyKey: string;
 	optionKey: string;
 	optionLabel: string | null;
+	policyLabel: string | null; // the policy's name, for options that share a label
 }
 
 export interface Ethic {
@@ -26,13 +30,14 @@ export interface Ethic {
 }
 
 // Regular, fanatic and gestalt ethics: the ones an empire is created with. 4.6's absolute ethics
-// (cost 3) are only gained in play, so the planner leaves them out.
+// (cost 3) are only gained in play, so the planner leaves them out; Gestalt Consciousness costs 3
+// as well, but is picked at creation.
 export function loadEthics(): Ethic[] {
 	const rows = db()
 		.prepare(
 			`SELECT key, label, cost, gestalt, fanatic_variant, regular_variant
 			 FROM ethic
-			 WHERE cost BETWEEN 1 AND 2
+			 WHERE cost BETWEEN 1 AND 2 OR gestalt = 1
 			 ORDER BY gestalt ASC, cost DESC, key ASC`
 		)
 		.all() as Array<{
@@ -88,15 +93,16 @@ export function loadEthics(): Ethic[] {
 
 	const prRows = db()
 		.prepare(
-			`SELECT ethic_key, policy_key, option_key, option_label
-			 FROM ethic_policy_restriction
-			 ORDER BY ethic_key, policy_key, option_key`
+			`SELECT r.ethic_key, r.policy_key, r.option_key, r.option_label, p.name AS policy_label
+			 FROM ethic_policy_restriction r LEFT JOIN policy p ON p.key = r.policy_key
+			 ORDER BY r.ethic_key, r.policy_key, r.option_key`
 		)
 		.all() as Array<{
 		ethic_key: string;
 		policy_key: string;
 		option_key: string;
 		option_label: string | null;
+		policy_label: string | null;
 	}>;
 
 	const prByEthic = new Map<string, PolicyRestriction[]>();
@@ -105,7 +111,8 @@ export function loadEthics(): Ethic[] {
 		prByEthic.get(r.ethic_key)!.push({
 			policyKey: r.policy_key,
 			optionKey: r.option_key,
-			optionLabel: r.option_label
+			optionLabel: r.option_label,
+			policyLabel: r.policy_label
 		});
 	}
 
@@ -120,6 +127,52 @@ export function loadEthics(): Ethic[] {
 		implications: tagsByEthic.get(r.key) ?? [],
 		policyRestrictions: prByEthic.get(r.key) ?? []
 	}));
+}
+
+// Names, categories and descriptions of every policy, option and species right the ethics' tags
+// (ETHIC_TAG_TARGETS) and policy restrictions point at: the grouped Gameplay view's labels and
+// tooltips. Only those, since whatever a load returns ends up in the page's HTML.
+export function loadEthicGameplayRefs(): GameplayRefs {
+	const targets = Object.values(ETHIC_TAG_TARGETS);
+	const restricted = db()
+		.prepare('SELECT DISTINCT policy_key, option_key FROM ethic_policy_restriction')
+		.all() as Array<{ policy_key: string; option_key: string }>;
+	const keys = (list: (string | undefined)[]) => [...new Set(list.filter((k) => !!k))] as string[];
+	const policyKeys = keys([
+		...restricted.map((r) => r.policy_key),
+		...targets.map((t) => (t.group === 'policy' ? t.policy : undefined))
+	]);
+	const optionKeys = keys([
+		...restricted.map((r) => r.option_key),
+		...targets.map((t) => (t.group === 'policy' ? t.option : undefined))
+	]);
+	const rightKeys = keys(targets.map((t) => (t.group === 'species_right' ? t.right : undefined)));
+
+	const rows = <T>(sql: string, list: string[]) =>
+		db()
+			.prepare(sql.replace('?', list.map(() => '?').join(',')))
+			.all(...list) as T[];
+	type Row = { key: string; name: string | null; description: string | null };
+	const ref = ({ name, description }: Row) => ({ name, description });
+	return {
+		policies: Object.fromEntries(
+			rows<Row & { category: string | null }>(
+				'SELECT key, name, description, category FROM policy WHERE key IN (?)',
+				policyKeys
+			).map((r) => [r.key, { ...ref(r), category: r.category }])
+		),
+		options: Object.fromEntries(
+			rows<Row>(
+				'SELECT key, name, description FROM policy_option WHERE key IN (?)',
+				optionKeys
+			).map((r) => [r.key, ref(r)])
+		),
+		rights: Object.fromEntries(
+			rows<Row>('SELECT key, name, description FROM species_right WHERE key IN (?)', rightKeys).map(
+				(r) => [r.key, ref(r)]
+			)
+		)
+	};
 }
 
 // ── Civics ───────────────────────────────────────────────────────────────────
@@ -342,6 +395,7 @@ export interface CouncilPosition {
 	leaderClasses: string[]; // commander / official / scientist
 	effect: string | null;
 	modifiers: Modifier[];
+	refs: TextRef[]; // names in `effect` and `description`
 }
 
 // civic key → its council position.
@@ -368,6 +422,7 @@ export function loadCouncilPositions(): Record<string, CouncilPosition> {
 			label: r.label,
 			positiveIsGood: r.positive_is_good !== 0
 		});
+	const refs = refsFor('council_position');
 	const out: Record<string, CouncilPosition> = {};
 	for (const r of d
 		.prepare(
@@ -388,7 +443,8 @@ export function loadCouncilPositions(): Record<string, CouncilPosition> {
 			description: r.description,
 			leaderClasses: r.leader_classes ? r.leader_classes.split(',') : [],
 			effect: r.effect,
-			modifiers: mods.get(r.key) ?? []
+			modifiers: mods.get(r.key) ?? [],
+			refs: refs.get(r.key) ?? []
 		};
 	return out;
 }

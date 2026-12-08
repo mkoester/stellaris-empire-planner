@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { betterVersions, traitRequirementLines } from './traits';
+import { autoModRows, betterVersions, traitRequirementLines } from './traits';
 
 const mod = (key: string, value: number) => ({ key, value, label: null, positiveIsGood: true });
 const trait = (
@@ -96,6 +96,24 @@ describe('traitRequirementLines', () => {
 			{ kind: 'origin', type: 'exclude', text: 'Void Dwellers' },
 			{ kind: 'trait', type: 'exclude', text: 'Weak' },
 			{ kind: 'planet_class', type: 'require', text: 'Ocean homeworld' }
+		]);
+	});
+});
+
+describe('autoModRows', () => {
+	it("groups jobs by the first trait of the auto-mod trait's category in their list", () => {
+		const prio = [
+			{ job: 'miner', trait: 'trait_industrious', category: 'normal' },
+			{ job: 'miner', trait: 'trait_robot_power_drills', category: 'robotic' },
+			{ job: 'miner', trait: 'trait_cyborg_power_drills', category: 'cyborg' },
+			{ job: 'scrap_miner', trait: 'trait_robot_power_drills', category: 'robotic' },
+			{ job: 'trader', trait: 'trait_robot_trading_algorithms', category: 'robotic' },
+			{ job: 'trader', trait: 'trait_robot_power_drills', category: 'robotic' }, // not the first
+			{ job: 'foundry', trait: 'trait_adaptive_forge', category: 'mutation' }
+		];
+		expect(autoModRows(prio, 'robotic')).toEqual([
+			{ trait: 'trait_robot_power_drills', jobs: ['miner', 'scrap_miner'] },
+			{ trait: 'trait_robot_trading_algorithms', jobs: ['trader'] }
 		]);
 	});
 });

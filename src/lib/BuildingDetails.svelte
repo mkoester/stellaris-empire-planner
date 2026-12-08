@@ -7,11 +7,13 @@
 	import { ascensionPerkName } from '#lib/precursors.ts';
 	import RuleText from '#lib/RuleText.svelte';
 	import Tip from '#lib/Tip.svelte';
-	import { workedOutput } from '#lib/jobs.ts';
+	import { workedModifiers, workedOutput } from '#lib/jobs.ts';
+	import RefPopup from '#lib/RefPopup.svelte'; // each job chip opens the job's card
 
 	let { building: b }: { building: ReferenceBuilding } = $props();
 	// The jobs' net output when filled (base values, per #lib/jobs workedOutput).
 	const worked = $derived(workedOutput(b.jobs));
+	const workedMods = $derived(workedModifiers(b.jobs));
 
 	const titleCase = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 	const num = (n: number) => (Number.isInteger(n) ? n : parseFloat(n.toFixed(2)));
@@ -43,19 +45,28 @@
 {#if b.jobs.length}
 	<div class="flex flex-wrap gap-1">
 		{#each b.jobs as j (j.job)}
-			<span class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] text-sky-300/90">
+			<RefPopup
+				object={`job:${j.job}`}
+				class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] text-sky-300/90"
+			>
 				{j.name ?? titleCase(j.job)}
 				{num(j.amount)}
-			</span>
+			</RefPopup>
 		{/each}
 	</div>
-	{#if worked.length}
+	{#if worked.length || workedMods.length}
 		<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px]">
 			<span class="opacity-50">If worked:</span>
 			{#each worked as r (r.resource)}
 				<span class={r.amount > 0 ? 'text-emerald-400' : 'text-red-400'}>
 					{r.amount > 0 ? '+' : '−'}{num(Math.abs(r.amount))}
 					{titleCase(r.resource)}
+				</span>
+			{/each}
+			{#each workedMods as m (m.key)}
+				<span>
+					<span class={modifierColor(m)}>{formatModifierValue(m)}</span>
+					{modifierLabel(m)}
 				</span>
 			{/each}
 		</div>
@@ -80,5 +91,5 @@
 {/if}
 
 {#if b.description}
-	<RuleText text={b.description} class="mt-auto text-xs opacity-55" />
+	<RuleText text={b.description} refs={b.descriptionRefs} class="mt-auto text-xs opacity-55" />
 {/if}

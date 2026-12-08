@@ -6,6 +6,7 @@
 	import { leafText, withAllDlc } from '#lib/triggers.ts';
 	import type { Trigger } from '#lib/server/db/index.ts';
 	import type { Unlock } from '#lib/unlocks.ts';
+	import { edictCostText } from '#lib/traditions.ts';
 	import InfoPopup from '#lib/InfoPopup.svelte';
 	import RuleText from '#lib/RuleText.svelte';
 
@@ -59,13 +60,19 @@
 				<div class="text-sm font-semibold">{u.name}</div>
 				<div class="opacity-55">{u.kind === 'agenda' ? 'Council agenda' : 'Edict'}</div>
 			</div>
+			{@const cost = edictCostText(u.cost, u.length)}
+			{#if cost}<p class="opacity-70">{cost}</p>{/if}
 			{@render modList(u.kind === 'agenda' ? 'While launching' : 'While active', u.modifiers)}
 			{@render modList('Once launched', u.finish)}
 			{#if !u.modifiers.length && !u.finish.length}
 				<p class="opacity-55">Its effect is scripted; the game describes it in its tooltip.</p>
 			{/if}
 			{#if needs(u)}<p class="opacity-70"><span class="opacity-60">Needs:</span> {needs(u)}</p>{/if}
-			{#if u.description}<RuleText text={u.description} class="opacity-55" />{/if}
+			{#if u.description}<RuleText
+					text={u.description}
+					refs={u.descriptionRefs}
+					class="opacity-55"
+				/>{/if}
 		{/snippet}
 	</InfoPopup>
 {/each}

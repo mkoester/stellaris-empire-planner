@@ -52,6 +52,13 @@ A throwaway game gets an ideology fast with DevTools' `devtools.20`/`.21` (the d
 top-level `tenets = { }` sits after `contracts` (empty in a game with none adopted), the place to
 look for codified tenets and their tiers.
 
+**Open check (2026-12-08): the arkship type of a saved nomad empire.** The planner writes it as
+`ship_size = "<type>_arkship_tier_1"`, the key of the game's own predefined nomad empire
+(`prescripted_countries/00_top_countries.txt`); no user design was at hand to compare. Save a nomad
+empire with a Scientific or Military Arkship in game and check its `user_empire_designs` entry has
+that line, and start one without a pick to confirm the default is the Civilian Arkship (the Planets
+page says so, from the game's `default` empire template only).
+
 After changing the extraction script, regenerate the DB from the sibling repo — the two are only
 consistent if you do.
 
@@ -72,6 +79,11 @@ differs between any two builds.
 Between builds of different code, also mask the content hashes in `_app/immutable/*.<hash>.js`
 / `.css` and the `__sveltekit_<hash>` global; then collapse whitespace runs to compare a reformat
 (prettier-plugin-svelte 4.2, 2026-11-22: all 22 routes identical).
+
+**Check a component's rendered text without a browser:** a throwaway `src/lib/zz_*.test.ts` that
+calls `render` from `svelte/server` with real loader data and writes `body` (tags stripped) to a
+file under `$TMPDIR` — vitest swallows `console.log`. Hidden tooltip content is in the SSR output
+too; strip or ignore it. This is how stray spaces around popups were found (2026-12-08).
 
 **Open checks (2026-11-15), none of them possible in the sandbox:**
 
@@ -116,6 +128,18 @@ not done: a root-owned copy outside the clone. It changes the server layout in `
 - **A pickable card or chip is a `PickCard`** (`src/lib/PickCard.svelte`), never a `<button>`: a
   button may hold only phrasing content and nothing interactive, and the cards carry chips and
   popups. Inside any other `<button>`, use `<span>`s (styled `flex`/`block` as needed).
+- **Popups** (`InfoPopup`, which `RefPopup`, `TechPopup` and `SwapTables` build on) pin on click or
+  middle-click, via a controlled `open` that ignores Zag's close requests while pinned. Zag keeps
+  one tooltip open at a time, so a popup inside a popup only works with the outer one pinned. In
+  `Tip`/`InfoPopup` the `Tooltip.Trigger` and `Tooltip.Positioner` tags must touch (a line break
+  between them renders as a space after every trigger), and separators next to a popup are
+  expressions (`{COMMA}`), because Svelte drops plain whitespace at a block's edges.
+- **A name in a game text opens what it names**: the extraction's `description_ref` (civics, origins,
+  council seats, edicts, agendas, buildings) gives label, tooltip and object; `RuleText` /
+  `LinkedText` render it, a technology through `TechPopup` (`/api/tech`), a job, job group,
+  building or trait through `RefPopup` (`/api/ref`), both fetched on first hover so pages carry no
+  cards. The DB smoke test checks every named object has a card. Trait names come from
+  `trait.name` (`loadEntityNames`), not the key.
 - **The version in the nav is git-decorated** (`scripts/version.mjs`, injected by Vite as
   `__APP_VERSION__`): plain on a clean `main` or a `v<version>` tag, `-<hash>` elsewhere,
   `-SNAPSHOT` when dirty. The container build passes its own `APP_VERSION` (the image has no

@@ -91,6 +91,21 @@ export const JOB_WORKFORCE = 100;
 
 // What a building's jobs produce net of their upkeep when all are filled, base values
 // (no modifiers), largest first; resources that cancel out are dropped.
+// The jobs' other effects when all are filled (Roboticists: +2 Pop Assembly per 100
+// workforce), summed per modifier, like workedOutput; those that cancel out are dropped.
+export function workedModifiers(jobs: WorkedJobRow[]): Modifier[] {
+	const net = new Map<string, Modifier>();
+	for (const j of jobs)
+		for (const m of j.modifiers) {
+			const add = (m.value * j.amount) / JOB_WORKFORCE;
+			const cur = net.get(m.key);
+			net.set(m.key, { ...m, value: (cur?.value ?? 0) + add });
+		}
+	return [...net.values()]
+		.map((m) => ({ ...m, value: Math.round(m.value * 10000) / 10000 }))
+		.filter((m) => m.value !== 0);
+}
+
 export function workedOutput(jobs: WorkedJobRow[]): { resource: string; amount: number }[] {
 	const net = new Map<string, number>();
 	for (const j of jobs)

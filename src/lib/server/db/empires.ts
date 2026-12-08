@@ -68,6 +68,7 @@ export interface Empire {
 	room?: string | null; // diplomacy room backdrop
 	flag?: EmpireFlag | null; // empire flag (populated when parsed from a file)
 	graphicalCulture: string | null; // ship appearance
+	shipSize?: string | null; // a nomad's arkship type, e.g. "science_arkship_tier_1"
 	ethics: string[];
 	civics: string[];
 	traits: string[];
@@ -140,7 +141,7 @@ export function loadPrescriptedEmpires(): Empire[] {
 			        secondary_class, secondary_portrait, secondary_name,
 			        secondary_plural, secondary_adjective, ruler_name,
 			        planet_name, system_name, authority, government,
-			        origin, planet_class, initializer, graphical_culture
+			        origin, planet_class, initializer, graphical_culture, ship_size
 			 FROM prescripted_empire WHERE selectable = 1 ORDER BY sort_order`
 		)
 		.all() as Array<{
@@ -167,6 +168,7 @@ export function loadPrescriptedEmpires(): Empire[] {
 		planet_class: string | null;
 		initializer: string | null;
 		graphical_culture: string | null;
+		ship_size: string | null;
 	}>;
 	const itemRows = d
 		.prepare(
@@ -212,9 +214,41 @@ export function loadPrescriptedEmpires(): Empire[] {
 		planetClass: r.planet_class,
 		initializer: r.initializer,
 		graphicalCulture: r.graphical_culture,
+		shipSize: r.ship_size,
 		ethics: items.get(r.key)?.ethics ?? [],
 		civics: items.get(r.key)?.civics ?? [],
 		traits: items.get(r.key)?.traits ?? [],
 		source: 'predefined' as const
+	}));
+}
+
+// The three arkship types a nomad empire starts with (Planets page, once the homeworld is the
+// Arkship): its tier-1 ship size, and the technology the game grants with it
+// (common/scripted_effects/nomads_effects.txt: `tech_$ARKSHIP_TYPE$_arkship`).
+export interface ArkshipType {
+	shipSize: string; // e.g. "science_arkship_tier_1"
+	name: string | null; // "Scientific Arkship I"
+	tech: string; // "tech_science_arkship"
+	techName: string | null;
+}
+export function loadArkshipTypes(): ArkshipType[] {
+	return (
+		db()
+			.prepare(
+				`SELECT s.key, s.name, t.key AS tech, t.label AS tech_name FROM ship_size s
+				 LEFT JOIN technology t ON t.key = 'tech_' || replace(s.key, '_arkship_tier_1', '') || '_arkship'
+				 WHERE s.key GLOB '*_arkship_tier_1' ORDER BY s.key`
+			)
+			.all() as {
+			key: string;
+			name: string | null;
+			tech: string | null;
+			tech_name: string | null;
+		}[]
+	).map((r) => ({
+		shipSize: r.key,
+		name: r.name,
+		tech: r.tech ?? `tech_${r.key.replace('_arkship_tier_1', '')}_arkship`,
+		techName: r.tech_name
 	}));
 }

@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import * as loaders from '#lib/server/db/index.ts';
 import { REWARD_VARIANTS } from '#lib/precursors.ts';
+import { ETHIC_TAG_TARGETS } from '#lib/ethics.ts';
 
 const size = (v: unknown): number =>
 	v instanceof Map || v instanceof Set
@@ -34,6 +35,10 @@ describe('the game DB fits the loaders', () => {
 	it('loadTechCard builds a card for a tech, and none for an unknown key', () => {
 		expect(loaders.loadTechCard('tech_lasers_1')?.title).toBeTruthy();
 		expect(loaders.loadTechCard('no_such_tech')).toBeNull();
+		// its names open their cards: the techs it needs and leads to, the buildings it unlocks
+		const links = loaders.loadTechCard('tech_robotic_workers')?.links.map((l) => l.object);
+		expect(links).toContain('building:building_robot_assembly_plant');
+		expect(links?.some((o) => o?.startsWith('technology:'))).toBe(true);
 	});
 
 	it('loadTraitsForKeys returns the traits asked for', () => {
@@ -56,6 +61,47 @@ describe('the game DB fits the loaders', () => {
 		expect(
 			[...variants].filter((v) => !(REWARD_VARIANTS as readonly string[]).includes(v))
 		).toEqual([]);
+	});
+
+	it('every ethic tag has a Gameplay group, and every key ETHIC_TAG_TARGETS names exists', () => {
+		const tags = new Set(loaders.loadEthics().flatMap((e) => e.implications.map((i) => i.tag)));
+		expect([...tags].filter((t) => !(t in ETHIC_TAG_TARGETS))).toEqual([]);
+		const refs = loaders.loadEthicGameplayRefs();
+		const missing = Object.entries(ETHIC_TAG_TARGETS).flatMap(([tag, t]) =>
+			(t.group === 'policy'
+				? [!refs.policies[t.policy] && t.policy, !refs.options[t.option] && t.option]
+				: [t.group === 'species_right' && t.right && !refs.rights[t.right] && t.right]
+			)
+				.filter(Boolean)
+				.map((key) => `${tag}: ${key}`)
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it('every object an effect text names has a card, and Adaptive Frames its auto-mod table', () => {
+		const objects = [
+			...new Set(
+				[
+					...Object.values(loaders.loadDescriptionRefs()),
+					...['council_position', 'edict', 'agenda', 'building'].flatMap((src) => [
+						...loaders.refsFor(src).values()
+					])
+				]
+					.flat()
+					.flatMap((r) => (r.object ? [r.object] : []))
+			)
+		];
+		expect(objects.length).toBeGreaterThan(100);
+		const missing = objects.filter((o) =>
+			o.startsWith('technology:')
+				? !loaders.loadTechCard(o.slice('technology:'.length))
+				: !loaders.loadRefCard(o)
+		);
+		expect(missing).toEqual([]);
+		const frames = loaders.loadRefCard('trait:trait_auto_mod_robotic');
+		expect(frames?.kind === 'trait' && frames.name).toBe('Adaptive Frames');
+		expect(frames?.kind === 'trait' && frames.autoMod.map((r) => r.name)).toContain('Power Drills');
+		expect(loaders.loadRefCard('job:no_such_job')).toBeNull();
 	});
 
 	it('loadIdeologies: 8 ethics, three-tier tenets, the extra tenet slot found', () => {

@@ -5,6 +5,7 @@
 	import { formatModifierValue, modifierColor, modifierLabel } from '#lib/civics.ts';
 	import InfoPopup from '#lib/InfoPopup.svelte';
 	import RuleText from '#lib/RuleText.svelte';
+	import LinkedText from '#lib/LinkedText.svelte';
 
 	let { position: c }: { position: CouncilPosition } = $props();
 	const classes = $derived(
@@ -34,7 +35,9 @@
 				</ul>
 			</div>
 		{/if}
-		{#if c.effect}<RuleText text={c.effect} class="opacity-70" />{/if}
-		{#if c.description}<p class="opacity-55">{c.description}</p>{/if}
+		{#if c.effect}<RuleText text={c.effect} refs={c.refs} class="opacity-70" />{/if}
+		{#if c.description}<p class="opacity-55">
+				<LinkedText text={c.description} refs={c.refs} />
+			</p>{/if}
 	{/snippet}
 </InfoPopup>

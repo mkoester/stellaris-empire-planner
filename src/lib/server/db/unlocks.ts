@@ -1,6 +1,7 @@
 // Council agendas and edicts a civic, origin or authority opens (#lib/unlocks.ts). Only those:
 // the rest come from traditions and ascension perks, shown on their own pages.
 import { db } from './client';
+import { refsFor } from './descriptionRefs';
 import { loadModifiers } from './traditions';
 import type { Trigger } from './traditions';
 import { picksIn, type Unlock } from '#lib/unlocks.ts';
@@ -15,11 +16,13 @@ export function loadPickUnlocks(): Unlock[] {
 	const mods = loadModifiers();
 	// what else they need names traditions and ascension perks, too
 	const needNames = loadTraditionPerkNames();
+	const refs = { agenda: refsFor('agenda'), edict: refsFor('edict') };
 	const rows = [
 		...(
 			d
 				.prepare(
-					`SELECT key, name, description, potential_json, allow_json FROM council_agenda
+					`SELECT key, name, description, potential_json, allow_json,
+					        NULL AS cost_json, NULL AS length FROM council_agenda
 					 ORDER BY sort_order`
 				)
 				.all() as Row[]
@@ -27,7 +30,7 @@ export function loadPickUnlocks(): Unlock[] {
 		...(
 			d
 				.prepare(
-					`SELECT key, name, description, potential_json, allow_json FROM edict
+					`SELECT key, name, description, potential_json, allow_json, cost_json, length FROM edict
 					 ORDER BY sort_order`
 				)
 				.all() as Row[]
@@ -55,10 +58,13 @@ export function loadPickUnlocks(): Unlock[] {
 				allow,
 				modifiers: mods.get(r.key) ?? [],
 				finish: mods.get(`${r.key}#finish`) ?? [],
+				cost: r.cost_json ? JSON.parse(r.cost_json) : null,
+				length: r.length,
 				picks,
 				needNames: Object.fromEntries(
 					leafValues(potential, allow).flatMap((k) => (needNames[k] ? [[k, needNames[k]]] : []))
-				)
+				),
+				descriptionRefs: refs[r.kind].get(r.key) ?? []
 			}
 		];
 	});
@@ -70,6 +76,8 @@ type Row = {
 	description: string | null;
 	potential_json: string | null;
 	allow_json: string | null;
+	cost_json: string | null;
+	length: number | null;
 };
 
 /** Tradition and ascension perk names by key, for requirement texts. */
