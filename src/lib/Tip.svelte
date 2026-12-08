@@ -26,12 +26,13 @@
 		style?: string;
 		placement?: Placement;
 	} = $props();
+	// Trigger and Positioner touch on purpose: a line break between them renders as a space
+	// after the trigger, so a comma or colon right after it would read "Name ,".
 </script>
 
 {#if text}
 	<Tooltip openDelay={300} closeDelay={100} positioning={{ placement }}>
-		<Tooltip.Trigger element={triggerEl} />
-		<Tooltip.Positioner>
+		<Tooltip.Trigger element={triggerEl} /><Tooltip.Positioner>
 			<Tooltip.Content
 				class="border-surface-400-500/30 z-50 max-w-xs rounded-md border bg-surface-50-950 px-2 py-1 text-xs whitespace-pre-line shadow-lg"
 			>

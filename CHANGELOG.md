@@ -21,6 +21,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A name with a tooltip is no longer followed by a stray space, so a comma or colon right after
+  one no longer reads "Name ,".
 - Ethics: Gestalt Consciousness can be picked again. Since 0.1.7, which left out 4.6's absolute
   ethics (cost 3), it was missing too: it costs 3 as well.
 - Ethics: picking Materialist and then Xenophile no longer breaks the page with a 500. Xenophile

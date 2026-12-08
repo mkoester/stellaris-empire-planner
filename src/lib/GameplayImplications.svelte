@@ -1,8 +1,7 @@
 <script lang="ts">
 	// The selected ethics' consequences, grouped by area (`groupGameplay`): Government, Policies by
 	// category, Species Rights, … A name with a game description is underlined and shows it on hover.
-	// Separators are expressions: Svelte drops plain whitespace at the edges of a block. Each Tip
-	// sits in an `inline-flex` span, which hides the space Tip renders after its trigger.
+	// Separators are expressions: Svelte drops plain whitespace at the edges of a block.
 	import Tip from '#lib/Tip.svelte';
 	import type { GameplayGroup, GameplayItem } from '#lib/ethics.ts';
 
@@ -30,17 +29,16 @@
 					{#each s.lines as l (l.id)}
 						{@const one = sameSources(l.items)}
 						<li class="text-sm">
-							{#if l.title}<span class="inline-flex">
-									<Tip text={l.titleTip} class="opacity-90 {tipClass(l.titleTip)}">
-										{l.title}
-									</Tip>
-								</span>{COLON}{/if}
+							{#if l.title}<Tip text={l.titleTip} class="opacity-90 {tipClass(l.titleTip)}">
+									{l.title}
+								</Tip>{COLON}{/if}
 							{#if l.verb}<span class="opacity-55">{l.verb + ' '}</span>{/if}
-							{#each l.items as it, i (it.id)}{#if i}{COMMA}{/if}<span class="inline-flex">
-									<Tip text={it.tip} class="opacity-80 {tipClass(it.tip)}">
-										{it.label}
-									</Tip>
-								</span>{#if !one}<span class="text-xs opacity-45">
+							{#each l.items as it, i (it.id)}{#if i}{COMMA}{/if}<Tip
+									text={it.tip}
+									class="opacity-80 {tipClass(it.tip)}"
+								>
+									{it.label}
+								</Tip>{#if !one}<span class="text-xs opacity-45">
 										{from(it.sources)}
 									</span>{/if}{/each}{#if one}<span class="text-xs opacity-45">
 									{from(l.items[0].sources)}
