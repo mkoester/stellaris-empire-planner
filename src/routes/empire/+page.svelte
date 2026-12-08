@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
-	import type { Empire, ModifierSource, Ethic, Civic, Origin } from '#lib/server/db/index.ts';
+	import type {
+		Empire,
+		ModifierSource,
+		Ethic,
+		Civic,
+		Origin,
+		JobSwap
+	} from '#lib/server/db/index.ts';
 	import { empire } from '#lib/empire.svelte.ts';
 	import { parseEmpireFile, serializeEmpire, keyName, shipTypeLabel } from '#lib/empireFile.ts';
 	import {
@@ -31,6 +38,12 @@
 	import AscensionChips from '#lib/AscensionChips.svelte';
 	import StartingCapital from '#lib/StartingCapital.svelte';
 	import Tip from '#lib/Tip.svelte';
+	import SwapTables from '#lib/SwapTables.svelte';
+	import BuildingChips from '#lib/BuildingChips.svelte';
+	import CouncilChip from '#lib/CouncilChip.svelte';
+	import BranchOfficeChip from '#lib/BranchOfficeChip.svelte';
+	import UnlockChips from '#lib/UnlockChips.svelte';
+	import { civicBoosts } from '#lib/branchOffices.ts';
 
 	let { data }: { data: PageData } = $props();
 	const predefined = $derived(data.predefined as Empire[]);
@@ -279,11 +292,45 @@
 	const gameplayEffects = $derived([
 		...civics
 			.filter((c) => draft.civics.includes(c.key) && c.description)
-			.map((c) => ({ kind: 'civic', name: c.name ?? c.key, description: c.description! })),
+			.map((c) => ({
+				kind: 'civic' as const,
+				key: c.key,
+				name: c.name ?? c.key,
+				description: c.description!
+			})),
 		...origins
 			.filter((o) => o.key === draft.origin && o.description)
-			.map((o) => ({ kind: 'origin', name: o.name ?? o.key, description: o.description! }))
+			.map((o) => ({
+				kind: 'origin' as const,
+				key: o.key,
+				name: o.name ?? o.key,
+				description: o.description!
+			}))
 	]);
+	// Their chips, as on the Civics and Origins pages: what each one adds beyond its modifiers.
+	const jobSwaps = $derived((data.jobSwaps ?? {}) as Record<string, JobSwap[]>);
+	const boosts = $derived(
+		new Map(
+			civicBoosts(
+				data.owned.filter((b) => b.ownerType === 'corporate'),
+				civics
+			).map((b) => [b.civic.key, b])
+		)
+	);
+
+	// Hover text of an ethic, civic or trait chip: its modifiers, then its description.
+	const descriptions = $derived(
+		new Map<string, string | null>(civics.map((c) => [c.key, c.description]))
+	);
+	function pickTip(key: string): string {
+		const src = modifierIndex[key];
+		const lines = [
+			...(src?.modifiers ?? []).map((m) => `${formatModifierValue(m)}  ${modifierLabel(m)}`),
+			...(src?.scaling ?? []).map(formatScalingModifier)
+		];
+		const desc = descriptions.get(key);
+		return [...lines, ...(desc ? [lines.length ? `\n${desc}` : desc] : [])].join('\n');
+	}
 
 	// Monument-planet ethic bonuses for exactly the ethics this empire holds (regular vs fanatic).
 	const monumentRows = $derived.by(() => {
@@ -534,9 +581,12 @@
 						<div class="mb-1 text-[11px] uppercase opacity-40">{label}</div>
 						<div class="flex flex-wrap gap-1.5">
 							{#each keys as k (k)}
-								<span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {cls}">
+								<Tip
+									text={pickTip(k)}
+									class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {cls}"
+								>
 									{name(k)}{#if locked?.has(k)}<LockIcon size={11} />{/if}
-								</span>
+								</Tip>
 							{/each}
 						</div>
 					</div>
@@ -551,14 +601,15 @@
 						<div class="mb-1 text-[11px] uppercase opacity-40">{label}</div>
 						<div class="flex flex-wrap gap-1.5">
 							{#each all as k (k)}
-								<span
+								<Tip
+									text={pickTip(k)}
 									class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {traitChipClass(
 										k,
 										base
 									)}"
 								>
 									{name(k)}
-								</span>
+								</Tip>
 							{/each}
 						</div>
 					</div>
@@ -719,11 +770,20 @@
 								(from civics &amp; origins)
 							</span>
 						</h3>
-						{#each gameplayEffects as eff (eff.kind + eff.name)}
-							<div class="space-y-0.5">
-								<div class="text-sm font-medium">
+						{#each gameplayEffects as eff (eff.kind + eff.key)}
+							{@const swaps = jobSwaps[eff.key] ?? []}
+							{@const unlocks = data.unlocks[`${eff.kind}:${eff.key}`]}
+							{@const council = eff.kind === 'civic' ? data.council[eff.key] : undefined}
+							{@const boost = eff.kind === 'civic' ? boosts.get(eff.key) : undefined}
+							<div class="space-y-1">
+								<div class="flex flex-wrap items-center gap-1.5 text-sm font-medium">
 									{eff.name}
 									<span class="text-xs font-normal opacity-45">({eff.kind})</span>
+									{#if swaps.length}<SwapTables {swaps} />{/if}
+									{#if council}<CouncilChip position={council} />{/if}
+									{#if boost}<BranchOfficeChip {boost} />{/if}
+									<UnlockChips {unlocks} {names} />
+									<BuildingChips buildings={data.buildings[eff.key] ?? []} />
 								</div>
 								<RuleText text={eff.description} class="text-xs opacity-60" />
 							</div>

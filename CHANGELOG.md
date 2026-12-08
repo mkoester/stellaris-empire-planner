@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
 - Empire: "Save .stellaris-empire…" opens a Save dialog to choose the folder and file name in
   Chrome, Edge and other Chromium browsers, which remember the folder. Firefox and Safari still
   download it; the button's tooltip says how to get a Save dialog there.
+- Empire: each civic and origin under Gameplay Effects carries the chips its card has on the
+  Civics and Origins pages (job swaps, buildings, branch office buildings, council seat, agendas
+  and edicts), and the ethic, civic and trait chips at the top show their modifiers on hover,
+  civics also their description.
 
 ### Changed
 
