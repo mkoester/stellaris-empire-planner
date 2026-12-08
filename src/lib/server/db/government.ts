@@ -27,13 +27,14 @@ export interface Ethic {
 }
 
 // Regular, fanatic and gestalt ethics: the ones an empire is created with. 4.6's absolute ethics
-// (cost 3) are only gained in play, so the planner leaves them out.
+// (cost 3) are only gained in play, so the planner leaves them out; Gestalt Consciousness costs 3
+// as well, but is picked at creation.
 export function loadEthics(): Ethic[] {
 	const rows = db()
 		.prepare(
 			`SELECT key, label, cost, gestalt, fanatic_variant, regular_variant
 			 FROM ethic
-			 WHERE cost BETWEEN 1 AND 2
+			 WHERE cost BETWEEN 1 AND 2 OR gestalt = 1
 			 ORDER BY gestalt ASC, cost DESC, key ASC`
 		)
 		.all() as Array<{

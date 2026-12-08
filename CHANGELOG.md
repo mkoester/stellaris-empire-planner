@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Ethics: Gestalt Consciousness can be picked again. Since 0.1.7, which left out 4.6's absolute
+  ethics (cost 3), it was missing too: it costs 3 as well.
 - Ethics: picking Materialist and then Xenophile no longer breaks the page with a 500. Xenophile
   forbids two policy options both named "Extermination", and the list was keyed by name. An
   option name that several policies share now carries its policy's: "Extermination
