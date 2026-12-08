@@ -30,8 +30,12 @@ All notable changes to this project are documented here. The format follows
   Plant's Roboticists "+2 Monthly Mechanical Pop Assembly" (Buildings page and building popups).
 - A job that only exists through a civic's or origin's swap (Catalytic Technician) shows its
   figures from that swap, named ("With Catalytic Processing").
-- The auto-modding trait popup lists each trait with its effect and jobs below, instead of a table
-  that ran past the popup's edge.
+- The auto-modding trait popup is twice as wide and lists each trait with its effect and jobs
+  below, instead of a table that ran past the popup's edge. "+N more" shows the rest on click.
+- Popups can be pinned, as the game locks a tooltip: click or middle-click the name (or
+  middle-click inside the popup). A pinned popup stays while the pointer moves on, scrolls, and
+  opens popups of its own: the traits and jobs in an auto-modding trait's list have their cards.
+  Esc or a click outside closes it.
 
 ### Changed
 

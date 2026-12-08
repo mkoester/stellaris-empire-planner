@@ -13,7 +13,7 @@ export interface AutoModRow {
 	trait: string;
 	name: string | null;
 	modifiers: Trait['modifiers'];
-	jobs: string[]; // job names, once each, in the game's job order
+	jobs: { key: string; name: string }[]; // once per name, in the game's job order
 }
 export type RefCard =
 	// `via`: the civic or origin whose job swap gives the figures, for a job that only exists
@@ -74,9 +74,14 @@ function traitCard(key: string): RefCard | null {
 			trait: g.trait,
 			name: traits.get(g.trait)?.name ?? null,
 			modifiers: traits.get(g.trait)?.modifiers ?? [],
+			// two jobs of one name ("Aid Worker") show once, the first in the game's order
 			jobs: [
-				...new Set(g.jobs.sort((a, b) => order(a) - order(b)).map((j) => jobs.get(j)?.name ?? j))
-			]
+				...new Map(
+					g.jobs
+						.sort((a, b) => order(b) - order(a))
+						.map((j) => [jobs.get(j)?.name ?? j, { key: j, name: jobs.get(j)?.name ?? j }])
+				).values()
+			].reverse()
 		}));
 	}
 	return { kind: 'trait', name: trait.name, trait, autoMod: rows };

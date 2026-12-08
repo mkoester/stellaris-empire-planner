@@ -9,6 +9,7 @@
 	import { formatModifierValue, modifierColor, modifierLabel } from '#lib/civics.ts';
 	import BuildingDetails from '#lib/BuildingDetails.svelte';
 	import InfoPopup from '#lib/InfoPopup.svelte';
+	import RefPopup from '#lib/RefPopup.svelte'; // itself: a name in a card opens its own card
 
 	let {
 		object,
@@ -31,6 +32,15 @@
 	};
 
 	const JOBS_SHOWN = 6; // per auto-mod row; Logic Engines alone fits 39 jobs
+	const COMMA = ', ';
+	const UNDERLINE = 'underline decoration-dotted decoration-1 underline-offset-2';
+	// auto-mod rows showing all their jobs ("+33 more" clicked)
+	let expanded = $state(new Set<string>());
+	const toggleExpanded = (trait: string) => {
+		const next = new Set(expanded);
+		if (!next.delete(trait)) next.add(trait);
+		expanded = next;
+	};
 	const titleCase = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 	const num = (n: number) => (Number.isInteger(n) ? n : parseFloat(n.toFixed(2)));
 	const resources = (j: Job) =>
@@ -61,7 +71,10 @@
 {/snippet}
 
 <span role="presentation" onpointerenter={load} onfocusin={load}>
-	<InfoPopup class={cls}>
+	<InfoPopup
+		class={cls}
+		wide={typeof card === 'object' && card?.kind === 'trait' && card.autoMod.length > 0}
+	>
 		{@render children()}
 		{#snippet content()}
 			{#if card === null || card === 'loading' || card === 'missing' || card === 'failed'}
@@ -96,18 +109,29 @@
 					<p class="opacity-60">Turns into, by the pop's job:</p>
 					<ul class="space-y-1.5">
 						{#each card.autoMod as row (row.trait)}
+							{@const all = expanded.has(row.trait)}
 							<li class="border-surface-400-500/20 border-t pt-1">
-								<span class="font-medium">{row.name ?? row.trait}</span>
+								<RefPopup object={`trait:${row.trait}`} class="font-medium {UNDERLINE}">
+									{row.name ?? row.trait}
+								</RefPopup>
 								{#each row.modifiers as m (m.key)}
 									<span class="ml-1">
 										<span class="font-mono {modifierColor(m)}">{formatModifierValue(m)}</span>
 										<span class="opacity-75">{modifierLabel(m)}</span>
 									</span>
 								{/each}
-								<div class="opacity-55">
-									{row.jobs.slice(0, JOBS_SHOWN).join(', ')}{row.jobs.length > JOBS_SHOWN
-										? `, +${row.jobs.length - JOBS_SHOWN} more`
-										: ''}
+								<div class="opacity-70">
+									{#each all ? row.jobs : row.jobs.slice(0, JOBS_SHOWN) as j, i (j.key)}{#if i}{COMMA}{/if}<RefPopup
+											object={`job:${j.key}`}
+											class={UNDERLINE}
+										>
+											{j.name}
+										</RefPopup>{/each}{#if row.jobs.length > JOBS_SHOWN}{COMMA}<button
+											class="underline opacity-70 hover:opacity-100"
+											onclick={() => toggleExpanded(row.trait)}
+										>
+											{all ? 'fewer' : `+${row.jobs.length - JOBS_SHOWN} more`}
+										</button>{/if}
 								</div>
 							</li>
 						{/each}
