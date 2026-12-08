@@ -1,6 +1,7 @@
 // Ethics, civics, authorities, origins.
 import { db } from './client';
 import type { Modifier } from './types';
+import { ETHIC_TAG_TARGETS, type GameplayRefs } from '#lib/ethics.ts';
 
 export interface EthicImplication {
 	tag: string;
@@ -124,6 +125,52 @@ export function loadEthics(): Ethic[] {
 		implications: tagsByEthic.get(r.key) ?? [],
 		policyRestrictions: prByEthic.get(r.key) ?? []
 	}));
+}
+
+// Names, categories and descriptions of every policy, option and species right the ethics' tags
+// (ETHIC_TAG_TARGETS) and policy restrictions point at: the grouped Gameplay view's labels and
+// tooltips. Only those, since whatever a load returns ends up in the page's HTML.
+export function loadEthicGameplayRefs(): GameplayRefs {
+	const targets = Object.values(ETHIC_TAG_TARGETS);
+	const restricted = db()
+		.prepare('SELECT DISTINCT policy_key, option_key FROM ethic_policy_restriction')
+		.all() as Array<{ policy_key: string; option_key: string }>;
+	const keys = (list: (string | undefined)[]) => [...new Set(list.filter((k) => !!k))] as string[];
+	const policyKeys = keys([
+		...restricted.map((r) => r.policy_key),
+		...targets.map((t) => (t.group === 'policy' ? t.policy : undefined))
+	]);
+	const optionKeys = keys([
+		...restricted.map((r) => r.option_key),
+		...targets.map((t) => (t.group === 'policy' ? t.option : undefined))
+	]);
+	const rightKeys = keys(targets.map((t) => (t.group === 'species_right' ? t.right : undefined)));
+
+	const rows = <T>(sql: string, list: string[]) =>
+		db()
+			.prepare(sql.replace('?', list.map(() => '?').join(',')))
+			.all(...list) as T[];
+	type Row = { key: string; name: string | null; description: string | null };
+	const ref = ({ name, description }: Row) => ({ name, description });
+	return {
+		policies: Object.fromEntries(
+			rows<Row & { category: string | null }>(
+				'SELECT key, name, description, category FROM policy WHERE key IN (?)',
+				policyKeys
+			).map((r) => [r.key, { ...ref(r), category: r.category }])
+		),
+		options: Object.fromEntries(
+			rows<Row>(
+				'SELECT key, name, description FROM policy_option WHERE key IN (?)',
+				optionKeys
+			).map((r) => [r.key, ref(r)])
+		),
+		rights: Object.fromEntries(
+			rows<Row>('SELECT key, name, description FROM species_right WHERE key IN (?)', rightKeys).map(
+				(r) => [r.key, ref(r)]
+			)
+		)
+	};
 }
 
 // ── Civics ───────────────────────────────────────────────────────────────────

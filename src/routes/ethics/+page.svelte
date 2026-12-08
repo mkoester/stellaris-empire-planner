@@ -9,13 +9,14 @@
 	import { empire } from '#lib/empire.svelte.ts';
 	import { formatModifierValue, modifierColor, modifierLabel } from '#lib/civics.ts';
 	import {
-		combineImplications,
-		combinePolicyRestrictions,
 		ETHIC_AXES,
 		ETHIC_BUDGET,
+		groupGameplay,
 		MONUMENT_BONUSES,
-		policyOptionLabels
+		policyOptionLabels,
+		type GameplayRefs
 	} from '#lib/ethics.ts';
+	import GameplayImplications from '#lib/GameplayImplications.svelte';
 	import Tip from '#lib/Tip.svelte';
 	import PickCard from '#lib/PickCard.svelte';
 	import FederationLink from '#lib/FederationLink.svelte';
@@ -88,8 +89,8 @@
 		return [...map.values()];
 	});
 
-	// Deduplicated implications from all selected ethics, with source tracking
-	const combinedImplications = $derived(combineImplications(selectedEthics));
+	// The selected ethics' implications and policy restrictions, grouped by area
+	const gameplayGroups = $derived(groupGameplay(selectedEthics, data.gameplayRefs as GameplayRefs));
 
 	// All unique tags across all non-gestalt ethics, for the reference table
 	const allImplicationTags = $derived.by(() => {
@@ -118,9 +119,6 @@
 			}))
 			.filter((f) => f.sources.length)
 	);
-
-	// Policy restrictions for the current selection, deduplicated by option key
-	const selectedPolicyRestrictions = $derived(combinePolicyRestrictions(selectedEthics));
 
 	// All unique policy restrictions across non-gestalt ethics, for the reference table
 	const allPolicyRestrictions = $derived.by(() => {
@@ -350,34 +348,25 @@
 				{/each}
 			</ul>
 
-			{#if combinedImplications.length > 0 || selectedPolicyRestrictions.length > 0 || selectedFederations.length > 0}
+			{#if gameplayGroups.length > 0 || selectedFederations.length > 0}
 				<div>
 					<h3 class="mb-2 text-sm font-medium opacity-60">Gameplay Implications</h3>
-					<ul class="max-w-lg space-y-1">
-						{#each combinedImplications as { id, label, sources } (id)}
-							<li class="text-sm">
-								<span class="opacity-70">{label}</span>
-								<span class="text-xs opacity-40"> ({sources.join(', ')})</span>
-							</li>
-						{/each}
-						{#each selectedPolicyRestrictions as { id, label, sources } (id)}
-							<li class="text-sm">
-								<span class="opacity-70">{label}</span>
-								<span class="text-xs opacity-40"> ({sources.join(', ')})</span>
-							</li>
-						{/each}
-						{#each selectedFederations as { type, sources } (type.key)}
-							<li class="text-sm">
-								<span class="opacity-70">Can form federation:</span>
-								<FederationLink
-									key={type.key}
-									name={type.name ?? type.key}
-									tip={federationTip(type)}
-								/>
-								<span class="text-xs opacity-40"> ({sources.join(', ')})</span>
-							</li>
-						{/each}
-					</ul>
+					<div class="max-w-2xl"><GameplayImplications groups={gameplayGroups} /></div>
+					{#if selectedFederations.length > 0}
+						<ul class="mt-2 max-w-lg space-y-1">
+							{#each selectedFederations as { type, sources } (type.key)}
+								<li class="text-sm">
+									<span class="opacity-70">Can form federation:</span>
+									<FederationLink
+										key={type.key}
+										name={type.name ?? type.key}
+										tip={federationTip(type)}
+									/>
+									<span class="text-xs opacity-40"> ({sources.join(', ')})</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 				</div>
 			{/if}
 		</section>

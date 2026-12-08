@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import * as loaders from '#lib/server/db/index.ts';
 import { REWARD_VARIANTS } from '#lib/precursors.ts';
+import { ETHIC_TAG_TARGETS } from '#lib/ethics.ts';
 
 const size = (v: unknown): number =>
 	v instanceof Map || v instanceof Set
@@ -56,6 +57,21 @@ describe('the game DB fits the loaders', () => {
 		expect(
 			[...variants].filter((v) => !(REWARD_VARIANTS as readonly string[]).includes(v))
 		).toEqual([]);
+	});
+
+	it('every ethic tag has a Gameplay group, and every key ETHIC_TAG_TARGETS names exists', () => {
+		const tags = new Set(loaders.loadEthics().flatMap((e) => e.implications.map((i) => i.tag)));
+		expect([...tags].filter((t) => !(t in ETHIC_TAG_TARGETS))).toEqual([]);
+		const refs = loaders.loadEthicGameplayRefs();
+		const missing = Object.entries(ETHIC_TAG_TARGETS).flatMap(([tag, t]) =>
+			(t.group === 'policy'
+				? [!refs.policies[t.policy] && t.policy, !refs.options[t.option] && t.option]
+				: [t.group === 'species_right' && t.right && !refs.rights[t.right] && t.right]
+			)
+				.filter(Boolean)
+				.map((key) => `${tag}: ${key}`)
+		);
+		expect(missing).toEqual([]);
 	});
 
 	it('loadIdeologies: 8 ethics, three-tier tenets, the extra tenet slot found', () => {

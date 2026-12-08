@@ -11,6 +11,14 @@ All notable changes to this project are documented here. The format follows
 - The popup of an edict that a civic, origin or authority opens shows its base cost, upkeep and
   duration (before the empire's modifiers); tradition and perk edicts now say "Base cost" too.
 
+### Changed
+
+- Empire and Ethics: the ethics' gameplay implications are grouped by area (Government, Policies by
+  category and policy, Species Rights, Diplomacy, …). A forbidden policy option always names its
+  policy ("Artificial Intelligence: cannot use Outlawed", not a bare "Outlawed"), a rule the ethic
+  states twice is listed once, and policies, options and living standards show the game's
+  description on hover.
+
 ### Fixed
 
 - Ethics: Gestalt Consciousness can be picked again. Since 0.1.7, which left out 4.6's absolute

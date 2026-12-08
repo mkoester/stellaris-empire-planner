@@ -3,6 +3,7 @@ import {
 	loadEntityNames,
 	loadModifierIndex,
 	loadEthics,
+	loadEthicGameplayRefs,
 	loadCivics,
 	loadOrigins,
 	loadArchetypes,
@@ -15,6 +16,7 @@ export const load: PageServerLoad = () => ({
 	names: loadEntityNames(),
 	modifierIndex: loadModifierIndex(),
 	ethics: loadEthics(),
+	gameplayRefs: loadEthicGameplayRefs(),
 	civics: loadCivics(),
 	origins: loadOrigins(),
 	// Trait-pick / point budgets, checked like the Species page does (see #lib/limits).

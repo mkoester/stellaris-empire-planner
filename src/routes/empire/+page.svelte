@@ -15,7 +15,8 @@
 		modifierColor,
 		modifierLabel
 	} from '#lib/civics.ts';
-	import { combineImplications, combinePolicyRestrictions, MONUMENT_BONUSES } from '#lib/ethics.ts';
+	import { groupGameplay, MONUMENT_BONUSES, type GameplayRefs } from '#lib/ethics.ts';
+	import GameplayImplications from '#lib/GameplayImplications.svelte';
 	import RuleText from '#lib/RuleText.svelte';
 	import LockIcon from '#lib/LockIcon.svelte';
 	import {
@@ -236,8 +237,7 @@
 
 	const ethicMap = $derived(new Map(ethics.map((e) => [e.key, e])));
 	const selectedEthics = $derived(ethics.filter((e) => draft.ethics.includes(e.key)));
-	const implications = $derived(combineImplications(selectedEthics));
-	const policyRestrictions = $derived(combinePolicyRestrictions(selectedEthics));
+	const ethicGroups = $derived(groupGameplay(selectedEthics, data.gameplayRefs as GameplayRefs));
 
 	// "Gameplay effects" = the cleaned rule descriptions of the chosen civics + origin.
 	const gameplayEffects = $derived([
@@ -628,29 +628,16 @@
 		<StartingCapital {draft} {data} names={{ ...names, ...data.capitalNames }} />
 
 		<!-- Gameplay: ethic implications + civic/origin effect descriptions, with sources -->
-		{#if implications.length || policyRestrictions.length || gameplayEffects.length || ascGates.length}
+		{#if ethicGroups.length || gameplayEffects.length || ascGates.length}
 			<section class="border-surface-400-500/30 space-y-4 rounded-lg border p-4">
 				<h2 class="text-xl font-semibold">Gameplay</h2>
 
-				{#if implications.length || policyRestrictions.length}
+				{#if ethicGroups.length}
 					<div class="space-y-1">
 						<h3 class="text-xs font-semibold tracking-wide uppercase opacity-50">
 							Gameplay Implications <span class="font-normal opacity-60">(from ethics)</span>
 						</h3>
-						<ul class="space-y-1">
-							{#each implications as imp, i (i)}
-								<li class="text-sm">
-									<span class="opacity-80">{imp.label}</span>
-									<span class="text-xs opacity-45"> (from {imp.sources.join(', ')})</span>
-								</li>
-							{/each}
-							{#each policyRestrictions as pr, i (i)}
-								<li class="text-sm">
-									<span class="opacity-80">{pr.label}</span>
-									<span class="text-xs opacity-45"> (from {pr.sources.join(', ')})</span>
-								</li>
-							{/each}
-						</ul>
+						<GameplayImplications groups={ethicGroups} />
 					</div>
 				{/if}
 
