@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Modifier values show as a percentage exactly where the game does: it says so for the modifiers
+  scripts define (`percentage` in common/scripted_modifiers), and the key pattern decides only
+  the game's own. 29 of the 155 the game declares were shown wrong (the ship bonuses per soldier,
+  metallurgist or technician as plain numbers, a scientist's experience gain from captured fauna
+  as a %); Trust Growth now reads +50 %, not +0.5. Needs the extraction of 2026-12-09; with an
+  older DB the key pattern decides, as before.
+
 ## [0.2.3] - 2026-12-08
 
 ### Added

@@ -3,6 +3,7 @@
 // megastructures that create or convert into it (planet_class_source), and the origins that start
 // on it (origin.starting_colony).
 import { db } from './client';
+import { percentOf } from './percent';
 import type { Modifier } from './types';
 import type { Trigger } from './traditions';
 import { groupTerraform, type NeedKind, type TerraformRoute } from '#lib/planets.ts';
@@ -61,7 +62,8 @@ export function loadPlanetInfo(): {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 
 	const links = new Map<string, Parameters<typeof groupTerraform>[0]>();

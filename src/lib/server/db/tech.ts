@@ -1,6 +1,7 @@
 // Technologies: one tech's card (the tooltip), repeatable and fallen-empire techs.
 import { techCard, type TechUnlock } from '#lib/techCard.ts';
 import { db } from './client';
+import { percentOf } from './percent';
 import type { TextRef } from '#lib/textRefs.ts';
 import type { BuildingJobRow, BuildingResourceRow } from './jobs';
 import type { Modifier } from './types';
@@ -65,7 +66,8 @@ export function loadTechCard(key: string): TechCard | null {
 		key: m.modifier_key,
 		value: m.modifier_value,
 		label: m.label,
-		positiveIsGood: m.positive_is_good !== 0
+		positiveIsGood: m.positive_is_good !== 0,
+		percent: percentOf(m.modifier_key)
 	}));
 	const unlocks = db()
 		.prepare(
@@ -181,7 +183,8 @@ export function loadRepeatableTechs(): RepeatableTech[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 

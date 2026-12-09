@@ -1,6 +1,7 @@
 // Cross-entity display names, modifier label index, overview tooltips.
 import { formatModifierValue, formatScalingModifier, modifierLabel } from '#lib/civics.ts';
 import { db } from './client';
+import { percentOf } from './percent';
 import { loadAuthorities, loadCivics, loadEthics, loadOrigins } from './government';
 import { loadTraitsForKeys, scalingModifiersByTrait } from './species';
 import type { Modifier, ScalingModifier } from './types';
@@ -75,7 +76,8 @@ export function loadModifierIndex(): Record<string, ModifierSource> {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 	// Count-scaled trait effects (Familial/Noxious/Genetic Memory) — some traits carry ONLY
