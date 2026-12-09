@@ -2,6 +2,7 @@
 // Specializations page. Data DB tables zone, zone_modifier, zone_resource, zone_slot,
 // district_zone_slot (stellaris-data-extraction extractor/zones.py).
 import { db } from './client';
+import { percentOf } from './percent';
 import { loadJobs, type JobResource } from './jobs';
 import type { Trigger } from './traditions';
 
@@ -72,7 +73,11 @@ export interface ZoneData {
 	slots: ZoneSlot[];
 	districts: ZoneDistrict[];
 	jobs: Record<string, ZoneJob>; // the jobs the zones add, by job key
-	labels: Record<string, { label: string | null; positiveIsGood: boolean }>; // modifier keys
+	// modifier keys; `percent`: the game's own flag (null: the key's pattern decides)
+	labels: Record<
+		string,
+		{ label: string | null; positiveIsGood: boolean; percent: boolean | null }
+	>;
 	techNames: Record<string, string>;
 }
 
@@ -220,7 +225,11 @@ export function loadZones(): ZoneData {
 		label: string | null;
 		positive_is_good: number | null;
 	}>)
-		labels[r.modifier_key] = { label: r.label, positiveIsGood: r.positive_is_good !== 0 };
+		labels[r.modifier_key] = {
+			label: r.label,
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
+		};
 
 	const techKeys = new Set<string>();
 	const collect = (t: Trigger | null) => {

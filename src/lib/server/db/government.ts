@@ -1,5 +1,6 @@
 // Ethics, civics, authorities, origins.
 import { db } from './client';
+import { percentOf } from './percent';
 import type { Modifier } from './types';
 import { ETHIC_TAG_TARGETS, type GameplayRefs } from '#lib/ethics.ts';
 import type { TextRef } from '#lib/textRefs.ts';
@@ -71,7 +72,8 @@ export function loadEthics(): Ethic[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 
@@ -244,7 +246,8 @@ export function loadCivics(): Civic[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 
@@ -346,7 +349,8 @@ export function loadAuthorities(): Authority[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 
@@ -420,7 +424,8 @@ export function loadCouncilPositions(): Record<string, CouncilPosition> {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	const refs = refsFor('council_position');
 	const out: Record<string, CouncilPosition> = {};
@@ -509,7 +514,8 @@ export function loadOrigins(): Origin[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 

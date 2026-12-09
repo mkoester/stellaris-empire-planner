@@ -1,5 +1,6 @@
 // Precursor civilizations, relics, buildings, home systems.
 import { db } from './client';
+import { percentOf } from './percent';
 import type { Modifier } from './types';
 
 export interface RelicModifier extends Modifier {
@@ -228,6 +229,7 @@ export function loadPrecursors(): Precursor[] {
 			value: r.modifier_value,
 			label: r.label,
 			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key),
 			condition: r.condition
 		});
 	}
@@ -280,6 +282,7 @@ export function loadPrecursors(): Precursor[] {
 			value: r.modifier_value,
 			label: r.label,
 			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key),
 			groupLabel: r.group_label
 		});
 	}
@@ -341,7 +344,8 @@ export function loadPrecursors(): Precursor[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 
@@ -388,7 +392,8 @@ export function loadPrecursors(): Precursor[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 
@@ -571,7 +576,8 @@ export function loadPrecursors(): Precursor[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 

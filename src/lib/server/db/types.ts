@@ -5,6 +5,7 @@ export interface Modifier {
 	value: number;
 	label: string | null;
 	positiveIsGood: boolean;
+	percent?: boolean | null; // the game's own `percentage` flag; null: the key's pattern decides
 }
 
 // A modifier that scales with a count, e.g. Familial: +0.1% Happiness per 100 Familial pops
@@ -17,4 +18,5 @@ export interface ScalingModifier {
 	unit: string; // the "per X" unit, e.g. "100 Familial pops", "negative trait"
 	label: string | null;
 	positiveIsGood: boolean;
+	percent?: boolean | null; // the game's own `percentage` flag; null: the key's pattern decides
 }

@@ -1,5 +1,6 @@
 // Species classes, archetypes, portraits, traits.
 import { db } from './client';
+import { percentOf } from './percent';
 import type { Modifier, ScalingModifier } from './types';
 
 export interface Archetype {
@@ -226,7 +227,8 @@ export function loadTraitsForKeys(keys: string[]): Trait[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 
@@ -269,7 +271,8 @@ export function scalingModifiersByTrait(keys?: string[]): Map<string, ScalingMod
 			cap: r.cap,
 			unit: r.unit,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 	return m;
@@ -457,7 +460,8 @@ export function loadTraits(): Trait[] {
 			key: r.modifier_key,
 			value: r.modifier_value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key)
 		});
 	}
 

@@ -1,5 +1,6 @@
 // Pop jobs, job swaps, reference buildings.
 import { db } from './client';
+import { percentOf } from './percent';
 import { refsFor } from './descriptionRefs';
 import type { TextRef } from '#lib/textRefs.ts';
 import type { Modifier } from './types';
@@ -64,7 +65,8 @@ export function loadJobs(): Job[] {
 			key: r.modifier,
 			value: r.value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier)
 		});
 	}
 	return rows.map((r) => ({
@@ -142,7 +144,8 @@ export function loadJobSwapsBySource(): Record<string, JobSwap[]> {
 			key: r.modifier,
 			value: r.value,
 			label: r.label,
-			positiveIsGood: r.positive_is_good !== 0
+			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier)
 		});
 	}
 	const rows = d
@@ -276,6 +279,7 @@ export function loadBuildings(): ReferenceBuilding[] {
 			value: r.value,
 			label: r.label,
 			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key),
 			scope: r.scope,
 			condition: r.condition
 		});
@@ -417,7 +421,8 @@ export function loadOwnedBuildings(): OwnedBuilding[] {
 				key: r.modifier_key,
 				value: r.value,
 				label: r.label,
-				positiveIsGood: r.positive_is_good !== 0
+				positiveIsGood: r.positive_is_good !== 0,
+				percent: percentOf(r.modifier_key)
 			},
 			ownerCivic: r.owner_civic,
 			condition: r.condition

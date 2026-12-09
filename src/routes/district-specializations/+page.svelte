@@ -103,13 +103,14 @@
 		modifierLabel({
 			key: e.key,
 			value: e.value,
-			...(zd.labels[e.key] ?? { label: null, positiveIsGood: true })
+			...(zd.labels[e.key] ?? { label: null, positiveIsGood: true, percent: null })
 		});
 	const mod = (e: ZoneEffect, value = e.value) => ({
 		key: e.key,
 		value,
 		label: zd.labels[e.key]?.label ?? null,
-		positiveIsGood: zd.labels[e.key]?.positiveIsGood ?? true
+		positiveIsGood: zd.labels[e.key]?.positiveIsGood ?? true,
+		percent: zd.labels[e.key]?.percent ?? null
 	});
 </script>
 

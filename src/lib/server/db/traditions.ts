@@ -1,5 +1,6 @@
 // Tradition trees, ascension perks and the defines behind tradition cost.
 import { db } from './client';
+import { percentOf } from './percent';
 import type { Modifier } from './types';
 
 // A normalised game trigger (extraction: extractor/triggers.py normalize_trigger).
@@ -90,6 +91,7 @@ export function loadModifiers(): Map<string, ConditionalModifier[]> {
 			value: r.modifier_value,
 			label: r.label,
 			positiveIsGood: r.positive_is_good !== 0,
+			percent: percentOf(r.modifier_key),
 			potential: parse(r.potential_json)
 		});
 	}

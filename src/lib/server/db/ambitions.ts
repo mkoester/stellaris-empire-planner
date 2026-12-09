@@ -2,6 +2,7 @@
 // with the currency and requirements each needs and the perks it grants, and the objectives
 // that earn the currency.
 import { db } from './client';
+import { percentOf } from './percent';
 import type { ConditionalModifier, Trigger } from './traditions';
 
 // One step of an objective's reward, in the order the game applies them, e.g.
@@ -85,6 +86,7 @@ export function loadAmbitions(): Ambition[] {
 			value: m.modifier_value,
 			label: m.label,
 			positiveIsGood: m.positive_is_good !== 0,
+			percent: percentOf(m.modifier_key),
 			potential: null,
 			scope: m.scope
 		});

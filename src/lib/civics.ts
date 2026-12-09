@@ -67,9 +67,15 @@ export function prettyKey(value: string): string {
 // that merely contain the word — like `planet_crime_no_happiness_add` (−30 crime) —
 // are not mistaken for percentages. `storm_repulsion` is an explicit special case (a
 // storm-repulsion "effect" that reads as a %, despite its `_influence_add` key).
+// `trust_growth`: the game prints the federation perk's `country_trust_growth = 0.05` as "5%
+// Trust Growth" (`envoy_unity_1_effect`).
+//
+// The game's own flag wins where it has one (`Modifier.percent`, from common/scripted_modifiers'
+// `percentage`): 29 of its 155 declarations disagree with this pattern (4.6.2) — the
+// `_from_soldiers` ship bonuses are %, `on_fauna_capture_scientist_exp_gain` is not.
 function isPercentModifier(key: string): boolean {
 	if (key.includes('_mult') || key.endsWith('_perc')) return true;
-	return /habitability|_happiness$|_attraction$|_tolerance$|_exp_gain$|research_speed$|survey_speed|_chance_add$|army_health$|weapon_damage$|orbital_bombardment_damage$|_cooldown$|_fee$|storm_repulsion/.test(
+	return /habitability|_happiness$|_attraction$|_tolerance$|_exp_gain$|research_speed$|survey_speed|_chance_add$|army_health$|weapon_damage$|orbital_bombardment_damage$|_cooldown$|_fee$|storm_repulsion|trust_growth$/.test(
 		key
 	);
 }
@@ -78,7 +84,7 @@ function isPercentModifier(key: string): boolean {
 // shows the raw number. Used by the civics/origins pages and the empire Effects block.
 export function formatModifierValue(mod: Modifier): string {
 	const sign = mod.value > 0 ? '+' : '';
-	if (isPercentModifier(mod.key)) {
+	if (mod.percent ?? isPercentModifier(mod.key)) {
 		const pct = mod.value * 100;
 		const n = Number.isInteger(pct) ? pct : parseFloat(pct.toFixed(2));
 		return `${sign}${n}%`;
@@ -99,7 +105,8 @@ export function formatScalingModifier(m: ScalingModifier): string {
 		key: m.key,
 		value,
 		label: m.label,
-		positiveIsGood: m.positiveIsGood
+		positiveIsGood: m.positiveIsGood,
+		percent: m.percent
 	});
 	const base = `${formatModifierValue(asMod(m.rate))} ${modifierLabel(asMod(m.rate))} per ${m.unit}`;
 	return m.cap === null ? base : `${base} (max ${formatModifierValue(asMod(m.cap))})`;

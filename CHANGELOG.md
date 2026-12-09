@@ -4,7 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.4] - 2026-12-09
+
+### Changed
+
+- Game data from the public Stellaris 4.6.2 (extraction 0.2.1): the Magma Conduit district and the
+  volcanic exotic-gas zone, the tenet Expanding the Dialectic, the surplus policy, the Sovereign
+  and Khan civics without a civic point, the authorities' egalitarian bans that the tenet opens.
+
+### Fixed
+
+- Modifier values show as a percentage exactly where the game does: it says so for the modifiers
+  scripts define (`percentage` in common/scripted_modifiers), and the key pattern decides only
+  the game's own. 29 of the 155 the game declares were shown wrong (the ship bonuses per soldier,
+  metallurgist or technician as plain numbers, a scientist's experience gain from captured fauna
+  as a %); Trust Growth now reads +50 %, not +0.5.
 
 ## [0.2.3] - 2026-12-08
 

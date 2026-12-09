@@ -46,6 +46,20 @@ describe('prettyKey', () => {
 });
 
 describe('formatModifierValue', () => {
+	it('takes the game’s own percentage flag over the key pattern, either way', () => {
+		// common/scripted_modifiers (4.6.2): `percentage = yes` on a ship bonus from soldiers,
+		// `percentage = no` on an `_exp_gain` the pattern would make a %
+		expect(
+			formatModifierValue({ ...mod('weapon_kinetic_from_soldiers', 0.05), percent: true })
+		).toBe('+5%');
+		expect(
+			formatModifierValue({ ...mod('on_fauna_capture_scientist_exp_gain', 50), percent: false })
+		).toBe('+50');
+		expect(formatModifierValue({ ...mod('pop_happiness', 0.05), percent: null })).toBe('+5%');
+	});
+	it('trust growth is a % (the game: "5% Trust Growth" for 0.05)', () => {
+		expect(formatModifierValue(mod('country_trust_growth', 0.5))).toBe('+50%');
+	});
 	it('shows flat _add as a raw number and _mult as a percentage', () => {
 		expect(formatModifierValue(mod('country_scientist_cap_add', 1))).toBe('+1');
 		expect(formatModifierValue(mod('country_official_cap_add', -1))).toBe('-1');

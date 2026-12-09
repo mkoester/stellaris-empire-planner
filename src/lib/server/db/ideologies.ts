@@ -1,6 +1,7 @@
 // Ideologies (4.6): the types per ethic, strength levels and what each gives an adopter, where
 // Ideological Strength comes from, and the tenets with their tiers ("Intensity").
 import { db } from './client';
+import { percentOf } from './percent';
 import type { ConditionalModifier, Trigger } from './traditions';
 
 export type TenetScope = 'country' | 'colony' | 'system' | 'pop_group' | 'leader';
@@ -101,6 +102,7 @@ const modifier = (m: Labelled, potential: string | null): ConditionalModifier =>
 	value: m.modifier_value,
 	label: m.label,
 	positiveIsGood: m.positive_is_good !== 0,
+	percent: percentOf(m.modifier_key),
 	potential: parse(potential)
 });
 

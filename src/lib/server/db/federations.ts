@@ -1,5 +1,6 @@
 // Federation types (with the perks each level grants) and federation laws.
 import { db } from './client';
+import { percentOf } from './percent';
 import type { ConditionalModifier, Trigger } from './traditions';
 
 export type PerkScope = 'members' | 'federation' | 'leader' | 'envoy';
@@ -86,6 +87,7 @@ function loadPerks(): Map<string, FederationPerk> {
 			value: m.modifier_value,
 			label: m.label,
 			positiveIsGood: m.positive_is_good !== 0,
+			percent: percentOf(m.modifier_key),
 			potential: parse(m.potential_json),
 			scope: m.scope
 		});
